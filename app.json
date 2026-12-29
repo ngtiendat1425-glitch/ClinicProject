@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "An Tâm Clinic",
+    "name": "Nha khoa An Tâm",
     "slug": "ClinicProject",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,9 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "vn.antam.clinic",
       "supportsTablet": true
     },
     "android": {
+      "package": "vn.antam.clinic",
       "adaptiveIcon": {
         "backgroundColor": "#E8F5F1",
         "foregroundImage": "./assets/android-icon-foreground.png",

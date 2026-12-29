@@ -5,4 +5,8 @@ spring:
     password: ""
   h2:
     console:
-      enabled: false
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+        trace: false

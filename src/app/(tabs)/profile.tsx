@@ -7,13 +7,10 @@ import { appointmentStart } from '../../data/clinic';
 import { useNow } from '../../hooks/useNow';
 import { useClinic } from '../../state/ClinicProvider';
 import { useAuth } from '../../auth/AuthProvider';
-import { useRecords } from '../../records/RecordsProvider';
-import { apiConfigured } from '../../services/api';
 
 export default function ProfileScreen() {
   const { patient, appointments, notifications, storageError } = useClinic();
-  const { logout, busy, isDemo } = useAuth();
-  const { insurance, certificates } = useRecords();
+  const { logout, busy } = useAuth();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const now = useNow();
   const upcomingCount = appointments.filter((item) => (item.status === 'confirmed' || item.status === 'pending') && appointmentStart(item) > now).length;
@@ -23,37 +20,36 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <PageHeader title="Cá nhân" subtitle="Thông tin của bạn, luôn trong tầm tay" />
+      <PageHeader title="Cá nhân" />
       <Pressable accessibilityRole="button" accessibilityLabel="Chỉnh sửa hồ sơ cá nhân" onPress={() => router.push('/profile-edit')}>
         <Card style={styles.profileCard}>
           <View style={styles.avatar}><Text style={styles.initials}>{initials}</Text></View>
           <View style={styles.flex}>
             <Text style={styles.name}>{patient.name}</Text>
             <Text style={styles.phone}>{patient.phone}</Text>
-            <View style={styles.patientBadge}><Icon name="person-outline" size={12} color={colors.teal} /><Text style={styles.patientLabel}>Hồ sơ bệnh nhân</Text></View>
           </View>
           <Icon name="create-outline" size={21} color={colors.teal} />
         </Card>
       </Pressable>
 
       <Card style={styles.stats}>
-        <View style={styles.stat}><Text style={styles.statValue}>{upcomingCount.toString().padStart(2, '0')}</Text><Text style={styles.statLabel}>Lịch sắp tới</Text></View>
+        <View style={styles.stat}><Text style={styles.statValue}>{upcomingCount}</Text><Text style={styles.statLabel}>Lịch sắp tới</Text></View>
         <View style={styles.statDivider} />
-        <View style={styles.stat}><Text style={styles.statValue}>{completedCount.toString().padStart(2, '0')}</Text><Text style={styles.statLabel}>Đã hoàn thành</Text></View>
+        <View style={styles.stat}><Text style={styles.statValue}>{completedCount}</Text><Text style={styles.statLabel}>Đã hoàn thành</Text></View>
         <View style={styles.statDivider} />
-        <View style={styles.stat}><Text style={styles.statValue}>{unreadCount.toString().padStart(2, '0')}</Text><Text style={styles.statLabel}>Thông báo mới</Text></View>
+        <View style={styles.stat}><Text style={styles.statValue}>{unreadCount}</Text><Text style={styles.statLabel}>Thông báo mới</Text></View>
       </Card>
 
       <Text style={styles.sectionTitle}>Hồ sơ & chăm sóc</Text>
       <Card style={styles.menu}>
         <MenuItem icon="person-outline" title="Thông tin cá nhân" subtitle="Liên hệ, ngày sinh và thông tin sức khỏe" onPress={() => router.push('/profile-edit')} />
-        <MenuItem icon="shield-checkmark-outline" title="Bảo hiểm y tế" subtitle={insurance ? 'Đã lưu thông tin thẻ · Chưa xác minh' : 'Thêm thông tin thẻ để gửi cùng lịch hẹn'} onPress={() => router.push('/insurance')} />
-        <MenuItem icon="folder-open-outline" title="Giấy khám sức khỏe" subtitle={`${certificates.length} giấy tờ đã lưu · Quản lý yêu cầu khám`} onPress={() => router.push('/health-certificates')} />
-        <MenuItem icon="document-text-outline" title="Lịch sử khám" subtitle="Xem kết quả và hướng dẫn sau khám" onPress={() => router.push('/history')} />
+        <MenuItem icon="pricetags-outline" title="Dịch vụ & bảng giá" subtitle="Danh mục chăm sóc và điều trị nha khoa" onPress={() => router.push('/departments')} />
+        <MenuItem icon="calendar-outline" title="Lịch khám của tôi" subtitle="Theo dõi lịch khám và hẹn tái khám" onPress={() => router.push('/appointments')} />
+        <MenuItem icon="document-text-outline" title="Lịch sử lịch hẹn" subtitle="Xem các buổi khám đã hoàn thành" onPress={() => router.push('/history')} />
         <MenuItem icon="notifications-outline" title="Thông báo" subtitle={unreadCount ? `${unreadCount} thông báo chưa đọc` : 'Bạn đã đọc tất cả thông báo'} onPress={() => router.push('/notifications')} count={unreadCount} last />
       </Card>
 
-      <Text style={styles.sectionTitle}>Luôn sẵn sàng hỗ trợ</Text>
+      <Text style={styles.sectionTitle}>Hỗ trợ</Text>
       <Pressable accessibilityRole="button" onPress={() => router.push('/support')}>
         <Card style={styles.support}>
           <View style={styles.menuIcon}><Icon name="chatbubble-ellipses-outline" size={22} color={colors.teal} /></View>
@@ -62,14 +58,11 @@ export default function ProfileScreen() {
         </Card>
       </Pressable>
       {storageError ? <Notice tone="error">{storageError}</Notice> : null}
-      {apiConfigured && !isDemo ? <Notice>Hồ sơ và lịch hẹn được quản lý bởi máy chủ. Thông tin BHYT và giấy tờ bạn khai báo cần được cơ sở khám xác minh.</Notice>
-        : <Notice>Đây là chế độ trải nghiệm dùng dữ liệu giả lập. Hồ sơ và thao tác được tách riêng theo tài khoản trên thiết bị này.</Notice>}
       {confirmLogout ? <Card><Text style={styles.menuTitle}>Đăng xuất khỏi tài khoản?</Text>
         <Text style={styles.menuSubtitle}>Hồ sơ đã lưu được giữ lại cho lần đăng nhập sau.</Text>
         <Button title="Xác nhận đăng xuất" variant="danger" loading={busy} onPress={() => void logout()} />
-        <Button title="Tiếp tục sử dụng" variant="secondary" disabled={busy} onPress={() => setConfirmLogout(false)} />
+        <Button title="Quay lại" variant="secondary" disabled={busy} onPress={() => setConfirmLogout(false)} />
       </Card> : <Button title="Đăng xuất" icon="log-out-outline" variant="danger" onPress={() => setConfirmLogout(true)} />}
-      <Text style={styles.version}>an tâm · Chăm sóc từ những điều nhỏ nhất</Text>
     </Screen>
   );
 }
@@ -101,14 +94,12 @@ const styles = StyleSheet.create({
   initials: { fontSize: 22, fontWeight: '800', color: colors.teal },
   name: { fontSize: 17, fontWeight: '800', color: colors.ink },
   phone: { color: colors.muted, fontSize: 13, marginTop: 6 },
-  patientBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 9 },
-  patientLabel: { color: colors.teal, fontSize: 12, fontWeight: '600' },
-  stats: { flexDirection: 'row', marginTop: 14, paddingHorizontal: 4, paddingVertical: 20 },
+  stats: { flexDirection: 'row', paddingHorizontal: 4, paddingVertical: 16 },
   stat: { flex: 1, alignItems: 'center' },
   statValue: { color: colors.ink, fontSize: 23, fontWeight: '800' },
   statLabel: { color: colors.muted, fontSize: 12, marginTop: 5 },
   statDivider: { width: 1, backgroundColor: colors.line },
-  sectionTitle: { color: colors.ink, fontSize: 16, fontWeight: '800', marginTop: 28, marginBottom: 12 },
+  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '800', marginTop: 6 },
   menu: { paddingVertical: 0 },
   menuRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 17, minHeight: 78 },
   menuBorder: { borderBottomWidth: 1, borderBottomColor: colors.line },
@@ -118,5 +109,4 @@ const styles = StyleSheet.create({
   countBadge: { minWidth: 23, height: 23, paddingHorizontal: 5, borderRadius: 9, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' },
   count: { color: colors.white, fontSize: 12, fontWeight: '800' },
   support: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 },
-  version: { fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: 20, marginBottom: 8 },
 });

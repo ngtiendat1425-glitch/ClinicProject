@@ -1,0 +1,100 @@
+' Design inferred from the implementation and supplied project brief; not field-survey evidence.
+@startuml dental_use_cases
+title Nha khoa An Tâm - Ca sử dụng tổng quát
+left to right direction
+actor "Khách hàng" as Patient
+actor "Lễ tân" as Reception
+actor "Bác sĩ" as Doctor
+actor "Quản trị viên" as Admin
+rectangle "Ứng dụng di động / REST API" {
+  usecase "UC01\nQuản lý dịch vụ, bác sĩ\nvà lịch làm việc" as Catalog
+  usecase "UC02\nĐặt lịch khám trực tuyến" as Booking
+  usecase "UC03\nQuản lý lịch hẹn, tiếp đón" as Appointment
+  usecase "UC04\nQuản lý hồ sơ điều trị" as Treatment
+  usecase "UC05\nThanh toán, hóa đơn dịch vụ" as Invoice
+  usecase "UC06\nThống kê phòng khám" as Stats
+  usecase "Đăng ký / đăng nhập\nJWT và phân quyền" as Auth
+}
+Patient --> Booking
+Patient --> Appointment : xem / hủy lịch của mình
+Patient --> Auth
+Reception --> Appointment
+Reception --> Invoice
+Reception --> Auth
+Doctor --> Appointment : xem lịch của mình
+Doctor --> Treatment
+Doctor --> Auth
+Admin --> Catalog
+Admin --> Appointment
+Admin --> Treatment
+Admin --> Invoice
+Admin --> Stats
+Admin --> Auth
+note bottom of Treatment
+Chỉ bác sĩ phụ trách và quản trị viên truy cập.
+Lễ tân không nhận chẩn đoán / ghi chú điều trị.
+Nhật ký xem và sửa lưu tại record_audit.
+end note
+@enduml
+
+@startuml dental_use_cases_detail
+title Phân rã các ca sử dụng chính
+left to right direction
+rectangle "UC01 - Danh mục" {
+  usecase "Quản lý danh mục" as U1
+  usecase "Thêm / sửa dịch vụ, giá, thời lượng" as U11
+  usecase "Cập nhật hồ sơ bác sĩ" as U12
+  usecase "Thêm ca làm việc\nkiểm tra trùng ca" as U13
+  U11 -|> U1
+  U12 -|> U1
+  U13 -|> U1
+}
+rectangle "UC02 - Đặt lịch" {
+  usecase "Đặt lịch" as U2
+  usecase "Chọn dịch vụ và bác sĩ phù hợp" as U21
+  usecase "Tra cứu giờ trống theo ca" as U22
+  usecase "Giữ chỗ bằng transaction,\nkhóa bác sĩ / bệnh nhân, unique slot" as U23
+  usecase "Ghi thông báo và email outbox" as U24
+  U2 ..> U21 : <<include>>
+  U2 ..> U22 : <<include>>
+  U2 ..> U23 : <<include>>
+  U2 ..> U24 : <<include>>
+}
+rectangle "UC03 - Lịch hẹn" {
+  usecase "Xem lịch hẹn" as U3
+  usecase "Xác nhận lịch chờ" as U31
+  usecase "Đổi ngày / giờ cùng bác sĩ" as U32
+  usecase "Hủy lịch kèm lý do" as U33
+  usecase "Tiếp đón lịch trong ngày" as U34
+  U31 ..> U3 : <<extend>>
+  U32 ..> U3 : <<extend>>
+  U33 ..> U3 : <<extend>>
+  U34 ..> U3 : <<extend>>
+}
+rectangle "UC04 - Hồ sơ điều trị" {
+  usecase "Ghi / sửa phiếu điều trị" as U4
+  usecase "Kiểm tra bác sĩ phụ trách" as U41
+  usecase "Ghi chẩn đoán, số răng,\ndịch vụ đã làm, tái khám" as U42
+  usecase "Ghi nhật ký truy cập / chỉnh sửa" as U43
+  U4 ..> U41 : <<include>>
+  U4 ..> U42 : <<include>>
+  U4 ..> U43 : <<include>>
+}
+rectangle "UC05 - Hóa đơn" {
+  usecase "Lập hóa đơn" as U5
+  usecase "Lấy dịch vụ từ phiếu đã hoàn tất" as U51
+  usecase "Chụp tên và đơn giá vào dòng hóa đơn" as U52
+  usecase "Xác nhận đã thu đủ tiền" as U53
+  U5 ..> U51 : <<include>>
+  U5 ..> U52 : <<include>>
+  U53 ..> U5 : <<extend>>
+}
+rectangle "UC06 - Thống kê" {
+  usecase "Xem thống kê" as U6
+  usecase "Lượt đã khám, doanh thu đã thu" as U61
+  usecase "Dịch vụ phổ biến" as U62
+  U6 ..> U61 : <<include>>
+  U6 ..> U62 : <<include>>
+}
+note "Phân rã thiết kế suy ra từ mã nguồn.\nCần đối chiếu và nghiệm thu với phòng khám khảo sát." as Disclaimer
+@enduml

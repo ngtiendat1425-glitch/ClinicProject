@@ -37,4 +37,10 @@ clinic:
   cors-origins: ${CLINIC_CORS_ORIGINS:http://localhost:8081}
   token-hours: 8
   auth-rate-limit: 20
+  jwt-secret: ${CLINIC_JWT_SECRET:}
+  demo-data: ${CLINIC_DEMO_DATA:false}
+  demo-password: ${CLINIC_DEMO_PASSWORD:}
+  bootstrap-admin-email: ${CLINIC_ADMIN_EMAIL:}
+  bootstrap-admin-password: ${CLINIC_ADMIN_PASSWORD:}
   uploads-path: ${CLINIC_UPLOADS_PATH:./uploads}
+  mail-from: ${CLINIC_MAIL_FROM:}

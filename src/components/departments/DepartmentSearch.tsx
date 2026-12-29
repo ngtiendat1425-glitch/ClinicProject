@@ -5,8 +5,8 @@ export function DepartmentSearch({ value, onChange }: { value: string; onChange:
   return (
     <View style={s.box}>
       <Icon name="search-outline" size={21} />
-      <TextInput accessibilityLabel="Tìm khoa hoặc dịch vụ" value={value} onChangeText={onChange}
-        style={s.input} placeholder="Tìm khoa hoặc dịch vụ…" placeholderTextColor={colors.muted}
+      <TextInput accessibilityLabel="Tìm dịch vụ nha khoa" value={value} onChangeText={onChange}
+        style={s.input} placeholder="Tìm cạo vôi, trám răng, chỉnh nha…" placeholderTextColor={colors.muted}
         returnKeyType="search" autoCorrect={false} />
       {!!value && <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm khoa"
         onPress={() => onChange('')} style={s.clear}><Icon name="close-circle" size={20} color={colors.muted} /></Pressable>}

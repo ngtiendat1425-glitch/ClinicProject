@@ -16,11 +16,12 @@ public class AuthService {
     private final JdbcTemplate jdbc;
     private final JsonStore json;
     private final PasswordEncoder passwords;
-    private final SecureRandom random = new SecureRandom();
+    private final JwtTokens tokens;
     private final long tokenHours;
     private final String dummyHash;
-    public AuthService(JdbcTemplate jdbc, JsonStore json, PasswordEncoder passwords, @Value("${clinic.token-hours:8}") long tokenHours) {
+    public AuthService(JdbcTemplate jdbc, JsonStore json, PasswordEncoder passwords, JwtTokens tokens, @Value("${clinic.token-hours:8}") long tokenHours) {
         this.jdbc = jdbc; this.json = json; this.passwords = passwords; this.tokenHours = tokenHours;
+        this.tokens=tokens;
         this.dummyHash = passwords.encode(UUID.randomUUID().toString());
     }
     @Transactional
@@ -44,7 +45,7 @@ public class AuthService {
     public Map<String,Object> login(Map<String,Object> body) {
         String identifier = Inputs.text(body, "identifier", 3, 254).toLowerCase(Locale.ROOT);
         if (!identifier.contains("@")) identifier = Inputs.phone(identifier);
-        String password = Inputs.text(body, "password", 1, 200);
+        if(!(body.get("password") instanceof String password) || password.isEmpty() || password.length()>200) throw new ApiException(401,"Thông tin đăng nhập chưa chính xác.");
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) throw new ApiException(401,"Thông tin đăng nhập chưa chính xác.");
         List<Map<String,Object>> rows = jdbc.queryForList("SELECT id,password_hash FROM patient_accounts WHERE phone=? OR email=?",identifier,identifier);
         String hash = rows.isEmpty() ? dummyHash : (String)rows.getFirst().get("password_hash");
@@ -53,18 +54,26 @@ public class AuthService {
         return response((String)rows.getFirst().get("id"));
     }
     private Map<String,Object> response(String id) {
-        byte[] bytes = new byte[32]; random.nextBytes(bytes);
-        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        jdbc.update("INSERT INTO access_tokens(token_hash,account_id,expires_at) VALUES(?,?,?)", digest(token),id,Instant.now().plus(Duration.ofHours(tokenHours)).toEpochMilli());
+        long expiresAt=Instant.now().plus(Duration.ofHours(tokenHours)).toEpochMilli();
+        String token=tokens.issue(id,role(id),expiresAt);
+        jdbc.update("INSERT INTO access_tokens(token_hash,account_id,expires_at) VALUES(?,?,?)", digest(token),id,expiresAt);
         return Map.of("token",token,"account",account(id));
     }
     public String accountId(String token) {
-        if (token == null || !token.matches("[A-Za-z0-9_-]{43}")) return null;
-        return jdbc.query("SELECT account_id FROM access_tokens WHERE token_hash=? AND expires_at>?", (row,index)->row.getString(1),digest(token),System.currentTimeMillis()).stream().findFirst().orElse(null);
+        String subject=tokens.subject(token);
+        if (subject==null) return null;
+        return jdbc.query("SELECT account_id FROM access_tokens WHERE token_hash=? AND account_id=? AND expires_at>?", (row,index)->row.getString(1),digest(token),subject,System.currentTimeMillis()).stream().findFirst().orElse(null);
     }
     public Map<String,Object> account(String id) {
-        return jdbc.query("SELECT patient_json,created_at FROM patient_accounts WHERE id=?", (row,index)->Map.<String,Object>of("id",id,"patient",json.read(row.getString(1)),"createdAt",row.getString(2)),id).stream().findFirst().orElseThrow(ApiException::missing);
+        return jdbc.query("SELECT patient_json,created_at,role,doctor_id FROM patient_accounts WHERE id=?", (row,index)->{
+            Map<String,Object> account=new LinkedHashMap<>(); account.put("id",id); account.put("patient",json.read(row.getString(1))); account.put("createdAt",row.getString(2)); account.put("role",row.getString(3));
+            if (row.getString(4)!=null) account.put("doctorId",row.getString(4));
+            return account;
+        },id).stream().findFirst().orElseThrow(ApiException::missing);
     }
+    public String role(String id) { return jdbc.query("SELECT role FROM patient_accounts WHERE id=?",(row,index)->row.getString(1),id).stream().findFirst().orElse("patient"); }
+    public String doctorId(String id) { List<String> values=jdbc.query("SELECT doctor_id FROM patient_accounts WHERE id=?",(row,index)->row.getString(1),id); return values.isEmpty()?null:values.getFirst(); }
+    public void requireRole(String id,String... allowed) { if (!Set.of(allowed).contains(role(id))) throw new ApiException(403,"Bạn không có quyền thực hiện thao tác này."); }
     public void logout(String token) { jdbc.update("DELETE FROM access_tokens WHERE token_hash=?",digest(token)); }
     @Transactional
     public Map<String,Object> updatePatient(String id, Map<String,Object> body) {

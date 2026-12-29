@@ -3,7 +3,7 @@ import { getDoctor, statusLabels } from '../data/catalog';
 import { isValidDate } from '../data/date';
 import { validatePatient } from '../data/booking';
 
-export const STORAGE_KEY = '@an-tam/patient-demo/v1';
+export const STORAGE_KEY = '@an-tam/dental-patient-demo/v2';
 
 export function clinicStorageKey(accountId: string) {
   if (!/^[a-zA-Z0-9-]{1,100}$/.test(accountId)) throw new Error('Mã tài khoản không hợp lệ.');
@@ -30,6 +30,7 @@ function isAppointment(value: unknown): value is Appointment {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time as string)) return false;
   if (!['in-person', 'online'].includes(value.service as string)) return false;
   if (!Object.hasOwn(statusLabels, value.status as string)) return false;
+  if (value.serviceId !== undefined && (typeof value.serviceId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(value.serviceId))) return false;
   if (typeof value.durationMinutes !== 'number' || !Number.isFinite(value.durationMinutes) || value.durationMinutes <= 0 || value.durationMinutes > 120) return false;
   if (typeof value.fee !== 'number' || !Number.isFinite(value.fee) || value.fee < 0) return false;
   if (!isTimestamp(value.createdAt)) return false;

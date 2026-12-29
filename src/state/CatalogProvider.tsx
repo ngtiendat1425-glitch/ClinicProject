@@ -2,9 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { doctors as demoDoctors } from '../data/catalog';
 import { departments as demoDepartments, type Department } from '../data/departments';
 import type { Doctor } from '../data/types';
+import { dentalServices } from '../data/dental';
 import { apiRequest } from '../services/api';
 
-type CatalogData = { departments: Department[]; doctors: Doctor[] };
+type DentalService = (typeof dentalServices)[number];
+type CatalogData = { departments: Department[]; doctors: Doctor[]; services: DentalService[] };
 type CatalogSnapshot = CatalogData & { ready: boolean; error: string | null };
 type CatalogContextValue = CatalogSnapshot & {
   isRemote: boolean;
@@ -25,6 +27,14 @@ function texts(value: unknown, maxItems: number, maxLength: number): value is st
 function integer(value: unknown, min: number, max: number) { return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max; }
 function isColor(value: unknown) { return typeof value === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value); }
 
+export function parseDentalServices(value: unknown): DentalService[] {
+  if (!Array.isArray(value) || value.length > 1000 || !value.every(item => isRecord(item)
+    && isId(item.id) && isText(item.name, 200) && isText(item.category, 100)
+    && integer(item.price, 0, 1e12) && integer(item.durationMinutes, 1, 240) && typeof item.active === 'boolean')
+    || new Set(value.map(item => item.id)).size !== value.length) throw new Error(INVALID_CATALOG);
+  return value as DentalService[];
+}
+
 function isDoctor(value: unknown): value is Doctor {
   if (!isRecord(value) || !isId(value.id)) return false;
   if (!isText(value.name, 150) || !isText(value.title, 100) || !isText(value.specialty, 150) || !isText(value.initials, 12) || !isText(value.bio, 10000)) return false;
@@ -43,7 +53,7 @@ function isDepartment(value: unknown): value is Department {
 }
 
 /** Validate both resources together so stale or dangling references never reach booking screens. */
-export function parseCatalog(departments: unknown, doctors: unknown): CatalogData {
+export function parseCatalog(departments: unknown, doctors: unknown): Omit<CatalogData, 'services'> {
   if (!Array.isArray(departments) || departments.length > 1000 || !departments.every(isDepartment)
     || !Array.isArray(doctors) || doctors.length > 10000 || !doctors.every(isDoctor)) throw new Error(INVALID_CATALOG);
   if (new Set(departments.map(item => item.id)).size !== departments.length || new Set(doctors.map(item => item.id)).size !== doctors.length) throw new Error(INVALID_CATALOG);
@@ -52,7 +62,7 @@ export function parseCatalog(departments: unknown, doctors: unknown): CatalogDat
   for (const department of departments) {
     for (const id of department.doctorIds) {
       const doctor = doctorMap.get(id);
-      if (!doctor || department.kind !== 'clinical' || doctor.specialty !== department.name) throw new Error(INVALID_CATALOG);
+      if (!doctor || department.kind !== 'clinical') throw new Error(INVALID_CATALOG);
       if (doctor.supportsOnline === true && !department.supportsOnline) throw new Error(INVALID_CATALOG);
       assigned.add(id);
     }
@@ -68,8 +78,8 @@ export function CatalogProvider({ enabled, remote, children }: { enabled: boolea
 function CatalogStore({ enabled, remote, children }: { enabled: boolean; remote: boolean; children: ReactNode }) {
   const activeRemote = enabled && remote;
   const [snapshot, setSnapshot] = useState<CatalogSnapshot>(() => remote
-    ? { departments: [], doctors: [], ready: !enabled, error: null }
-    : { departments: demoDepartments, doctors: demoDoctors, ready: true, error: null });
+    ? { departments: [], doctors: [], services: [], ready: !enabled, error: null }
+    : { departments: demoDepartments, doctors: demoDoctors, services: dentalServices, ready: true, error: null });
   const [attempt, setAttempt] = useState(0);
   const generation = useRef(0);
   const pending = useRef<AbortController | null>(null);
@@ -82,14 +92,16 @@ function CatalogStore({ enabled, remote, children }: { enabled: boolean; remote:
     pending.current = controller;
     async function load() {
       try {
-        const [departments, doctors] = await Promise.all([
+        const [departments, doctors, rawServices] = await Promise.all([
           apiRequest<unknown>('/departments', { auth: false, signal: controller.signal }),
           apiRequest<unknown>('/doctors', { auth: false, signal: controller.signal }),
+          apiRequest<unknown>('/services', { auth: false, signal: controller.signal }),
         ]);
         const data = parseCatalog(departments, doctors);
-        if (active && generation.current === requestGeneration) setSnapshot({ ...data, ready: true, error: null });
+        const services = parseDentalServices(rawServices);
+        if (active && generation.current === requestGeneration) setSnapshot({ ...data, services, ready: true, error: null });
       } catch (cause) {
-        if (active && generation.current === requestGeneration) setSnapshot({ departments: [], doctors: [], ready: true,
+        if (active && generation.current === requestGeneration) setSnapshot({ departments: [], doctors: [], services: [], ready: true,
           error: cause instanceof Error ? cause.message : 'Không tải được danh mục phòng khám. Vui lòng thử lại.' });
       }
     }
@@ -101,7 +113,7 @@ function CatalogStore({ enabled, remote, children }: { enabled: boolean; remote:
     if (!activeRemote) return;
     generation.current += 1;
     pending.current?.abort();
-    setSnapshot({ departments: [], doctors: [], ready: false, error: null });
+    setSnapshot({ departments: [], doctors: [], services: [], ready: false, error: null });
     setAttempt(current => current + 1);
   }, [activeRemote]);
   const getDoctor = useCallback((id: string | undefined) => snapshot.doctors.find(doctor => doctor.id === id), [snapshot.doctors]);

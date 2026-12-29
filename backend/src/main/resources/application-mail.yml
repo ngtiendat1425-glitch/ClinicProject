@@ -1,0 +1,14 @@
+# Opt in with spring.profiles.active=dev,mail (or prod,mail) after configuring SMTP.
+spring:
+  mail:
+    host: ${CLINIC_SMTP_HOST}
+    port: ${CLINIC_SMTP_PORT:587}
+    username: ${CLINIC_SMTP_USERNAME}
+    password: ${CLINIC_SMTP_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000

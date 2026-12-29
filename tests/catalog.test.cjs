@@ -12,17 +12,17 @@ const transpile = (module, filename) => {
 require.extensions['.ts'] = transpile;
 require.extensions['.tsx'] = transpile;
 
-const { parseCatalog } = require('../src/state/CatalogProvider.tsx');
+const { parseCatalog, parseDentalServices } = require('../src/state/CatalogProvider.tsx');
+const { dentalServices } = require('../src/data/dental.ts');
 const { departments } = require('../src/data/departments.ts');
 const { doctors } = require('../src/data/catalog.ts');
 const clone = value => JSON.parse(JSON.stringify(value));
 
 test('current catalog validates and normalizes optional doctor online flags', () => {
   const result = parseCatalog(clone(departments), clone(doctors));
-  assert.equal(result.departments.length, 22);
-  assert.equal(result.doctors.length, 20);
-  assert.equal(result.doctors.find(doctor => doctor.id === '1').supportsOnline, true);
-  assert.equal(result.doctors.find(doctor => doctor.id === '20').supportsOnline, false);
+  assert.equal(result.departments.length, 6);
+  assert.equal(result.doctors.length, 5);
+  assert.ok(result.doctors.every(doctor => doctor.supportsOnline === false));
 });
 
 test('a catalog supplied by the server can add doctors independently of the static seed', () => {
@@ -46,9 +46,18 @@ test('duplicate ids, duplicate references, missing references and mismatched dep
   assert.throws(() => parseCatalog(duplicate, doctors));
   const missing = clone(departments); missing[0].doctorIds = ['unknown'];
   assert.throws(() => parseCatalog(missing, doctors));
-  const mismatch = clone(departments); mismatch[0].name = 'Tên khoa khác';
+  const mismatch = clone(departments); mismatch[0].kind = 'support';
   assert.throws(() => parseCatalog(mismatch, doctors));
   assert.throws(() => parseCatalog(departments, doctors.slice(1)));
+});
+
+test('dental prices from API are validated without falling back to demo', () => {
+  assert.equal(parseDentalServices(clone(dentalServices)).length, 30);
+  assert.deepEqual(parseDentalServices([]), []);
+  assert.throws(() => parseDentalServices([...dentalServices, dentalServices[0]]));
+  for (const changes of [{ price: -1 }, { price: '150000' }, { durationMinutes: 0 }, { active: 'true' }, { id: '../bad' }]) {
+    assert.throws(() => parseDentalServices([{ ...dentalServices[0], ...changes }]));
+  }
 });
 
 test('malformed schema, flags, fees and descriptions are rejected', () => {

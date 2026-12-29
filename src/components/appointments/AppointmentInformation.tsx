@@ -2,14 +2,18 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card, colors, Icon } from '../ui';
 import { formatMoney, serviceLabels, type Appointment } from '../../data/clinic';
 import { healthCheckPurposes } from '../booking/HealthCheckPurposePicker';
+import { useCatalog } from '../../state/CatalogProvider';
 
 export function AppointmentInformation({ appointment, patientName }: { appointment: Appointment; patientName: string }) {
+  const { services } = useCatalog();
+  const service = services.find(item => item.id === appointment.serviceId);
   return (
     <Card>
       <Text style={styles.title}>Thông tin buổi khám</Text>
       <DetailRow label="Người khám" value={patientName} />
+      {service && <DetailRow label="Dịch vụ nha khoa" value={service.name} />}
       <DetailRow label="Hình thức" value={serviceLabels[appointment.service]} />
-      <DetailRow label="Địa điểm" value={appointment.service === 'online' ? 'Tư vấn trực tuyến theo lịch hẹn' : 'Phòng khám An Tâm'} />
+      <DetailRow label="Địa điểm" value="Nha khoa An Tâm" />
       <DetailRow label="Phí dịch vụ" value={formatMoney(appointment.fee)} />
       <DetailRow label="Thời lượng" value={`${appointment.durationMinutes} phút`} />
       {appointment.healthCheckPurpose && <DetailRow label="Mục đích khám sức khỏe" value={healthCheckPurposes[appointment.healthCheckPurpose]} />}
@@ -37,7 +41,7 @@ export function EncounterResult({ result, demo = true }: { result: NonNullable<A
       <Text style={styles.label}>Nội dung buổi khám</Text><Text style={styles.reason}>{result.summary}</Text>
       <Text style={styles.label}>Hướng dẫn của bác sĩ</Text><Text style={styles.reason}>{result.advice}</Text>
       {result.followUp ? <><Text style={styles.label}>Hẹn tái khám</Text><Text style={styles.reason}>{result.followUp}</Text></> : null}
-      {demo && <Text style={styles.disclaimer}>Kết quả minh họa cho bản trải nghiệm, không phải tư vấn y tế.</Text>}
+      {demo && <Text style={styles.disclaimer}>Kết quả mẫu, không dùng để chẩn đoán hoặc điều trị.</Text>}
     </Card>
   );
 }

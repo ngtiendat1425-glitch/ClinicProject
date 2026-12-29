@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
+import { randomUUID } from 'expo-crypto';
 import type { ActionResult, Appointment, BookingInput, ClinicNotification, Patient } from '../data/clinic';
 import { apiRequest } from '../services/api';
 import { parseAppointment, parsePatientCollections } from '../services/contracts';
@@ -16,6 +17,7 @@ export function RemoteClinicProvider({ initialPatient, children }: { initialPati
   const [storageError, setError] = useState<string | null>(null);
   const active = useRef(true);
   const busy = useRef(false);
+  const bookingAttempt = useRef<{ payload: string; key: string } | null>(null);
   const sequence = useRef(0);
 
   const refresh = useCallback(async () => {
@@ -41,7 +43,11 @@ export function RemoteClinicProvider({ initialPatient, children }: { initialPati
     if (busy.current) return { ok: false, error: 'Yêu cầu trước đang được xử lý.' };
     busy.current = true;
     try {
-      const appointment = parseAppointment(await apiRequest<unknown>('/appointments', { method: 'POST', body: input }));
+      const payload = JSON.stringify(input);
+      const key = bookingAttempt.current?.payload === payload ? bookingAttempt.current.key : randomUUID();
+      bookingAttempt.current = { payload, key };
+      const appointment = parseAppointment(await apiRequest<unknown>('/appointments', { method: 'POST', body: input, idempotencyKey: key }));
+      bookingAttempt.current = null;
       if (active.current) setAppointments(current => [appointment, ...current.filter(item => item.id !== appointment.id)]);
       void refresh();
       return { ok: true, id: appointment.id };
@@ -62,6 +68,7 @@ export function RemoteClinicProvider({ initialPatient, children }: { initialPati
   }, [refresh]);
 
   const updatePatient = useCallback(async (input: Patient): Promise<ActionResult> => {
+    if (!input.email.trim()) return { ok: false, error: 'Vui lòng giữ email liên hệ để nhận xác nhận và nhắc lịch.' };
     try {
       const saved = await apiRequest<Patient>('/profile', { method: 'PUT', body: input });
       if (active.current) setPatient(saved);

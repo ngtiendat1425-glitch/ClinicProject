@@ -1,0 +1,161 @@
+@startuml dental_database
+title Mô hình dữ liệu thực tế - Migration SQL V1 đến V5
+hide circle
+skinparam linetype ortho
+entity "patient_accounts" as Account {
+  * id : varchar(36) <<PK>>
+  --
+  phone : varchar(20) <<UQ>>
+  email : varchar(254) <<UQ>>
+  password_hash : varchar(100)
+  patient_json : text
+  role : varchar(20)
+  doctor_id : varchar(36) <<logic reference>>
+  created_at : varchar(40)
+}
+entity "access_tokens" as Token {
+  * token_hash : varchar(64) <<PK>>
+  account_id : varchar(36) <<FK>>
+  expires_at : bigint
+}
+entity "doctor_locks" as DoctorLock {
+  * id : varchar(36) <<PK>>
+}
+entity "dental_doctors" as Doctor {
+  * id : varchar(36) <<PK, FK>>
+  doctor_json : text
+}
+entity "dental_services" as Service {
+  * id : varchar(36) <<PK>>
+  name : varchar(160)
+  category : varchar(80)
+  price : bigint >= 0
+  duration_minutes : int [5..240]
+  active : boolean
+}
+entity "work_schedules" as Schedule {
+  * id : varchar(36) <<PK>>
+  doctor_id : varchar(36) <<FK>>
+  work_date : varchar(10)
+  start_time : varchar(5)
+  end_time : varchar(5)
+  UQ(doctor_id, work_date, start_time)
+}
+entity "appointments" as Appointment {
+  * id : varchar(36) <<PK>>
+  account_id : varchar(36) <<FK>>
+  doctor_id : varchar(36) <<FK>>
+  starts_at : bigint
+  ends_at : bigint
+  status : varchar(20)
+  hold_expires_at : bigint [nullable]
+  appointment_json : text
+}
+entity "appointment_slots" as Slot {
+  * doctor_id : varchar(36) <<PK, FK>>
+  * starts_at : bigint <<PK>>
+  appointment_id : varchar(36) <<FK>>
+}
+entity "booking_requests" as BookingRequest {
+  * account_id : varchar(36) <<PK, FK>>
+  * request_key : varchar(128) <<PK>>
+  payload_hash : varchar(64)
+  appointment_id : varchar(36) <<FK>>
+}
+entity "schedule_day_overrides" as Override {
+  * doctor_id : varchar(36) <<PK, FK>>
+  * work_date : varchar(10) <<PK>>
+}
+entity "treatments" as Treatment {
+  * id : varchar(36) <<PK>>
+  appointment_id : varchar(36) <<FK, UQ>>
+  doctor_id : varchar(36) <<FK>>
+  diagnosis : varchar(2000)
+  tooth_numbers : varchar(200)
+  notes : varchar(4000)
+  follow_up : varchar(500)
+  created_at : varchar(40)
+}
+entity "treatment_services" as TreatmentService {
+  * treatment_id : varchar(36) <<PK, FK>>
+  * service_id : varchar(36) <<PK, FK>>
+}
+entity "treatment_service_terms" as Terms {
+  * treatment_id : varchar(36) <<PK, FK>>
+  * service_id : varchar(36) <<PK, FK>>
+  service_name : varchar(160)
+  quantity : int
+  unit_price : bigint
+}
+entity "invoices" as Invoice {
+  * id : varchar(36) <<PK>>
+  appointment_id : varchar(36) <<FK, UQ>>
+  status : varchar(20)
+  created_at : varchar(40)
+  paid_at : varchar(40) [nullable]
+}
+entity "invoice_items" as InvoiceItem {
+  * invoice_id : varchar(36) <<PK, FK>>
+  * service_id : varchar(36) <<PK, FK>>
+  service_name : varchar(160) <<snapshot>>
+  quantity : int > 0
+  unit_price : bigint >= 0 <<snapshot>>
+}
+entity "record_audit" as Audit {
+  * id : varchar(36) <<PK>>
+  actor_id : varchar(36) <<FK>>
+  treatment_id : varchar(36) <<FK>>
+  action : varchar(30)
+  occurred_at : varchar(40)
+}
+entity "clinic_notifications" as Notification {
+  * id : varchar(36) <<PK>>
+  account_id : varchar(36) <<FK>>
+  notification_json : text
+}
+entity "email_outbox" as Email {
+  * id : varchar(36) <<PK>>
+  appointment_id : varchar(36) <<FK>>
+  kind : varchar(30)
+  recipient : varchar(254)
+  subject : varchar(200)
+  body : text
+  sent_at : varchar(40) [nullable]
+  attempts : int
+  next_attempt_at : bigint
+  UQ(appointment_id, kind)
+}
+Account ||--o{ Token
+Account ||--o{ Appointment
+Account ||--o{ BookingRequest
+Account ||--o{ Notification
+Account ||--o{ Audit
+DoctorLock ||--|| Doctor
+DoctorLock ||--o{ Schedule
+DoctorLock ||--o{ Override
+DoctorLock ||--o{ Appointment
+DoctorLock ||--o{ Slot
+DoctorLock ||--o{ Treatment
+Appointment ||--o{ Slot
+Appointment ||--o{ BookingRequest
+Appointment ||--o| Treatment
+Appointment ||--o| Invoice
+Appointment ||--o{ Email
+Treatment ||--o{ TreatmentService
+TreatmentService ||--o| Terms
+Service ||--o{ TreatmentService
+Invoice ||--|{ InvoiceItem
+Service ||--o{ InvoiceItem
+Treatment ||--o{ Audit
+note bottom of Appointment
+appointment_json còn lưu snapshot và trường nghiệp vụ,
+một phần trùng các cột phục vụ truy vấn.
+Đây là mô hình hiện có; chưa chứng minh toàn bộ CSDL đạt 3NF.
+end note
+note bottom of Account
+doctor_id chưa có FK trong migration hiện tại;
+ứng dụng kiểm tra liên kết khi tạo tài khoản nhân viên.
+Các bảng legacy insurance_cards / certificates / files (V1-V2)
+được giữ để không phá dữ liệu cũ, ngoài luồng nha khoa chính.
+end note
+@enduml

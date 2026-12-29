@@ -1,0 +1,116 @@
+[
+  {
+    "id": "general",
+    "name": "Nha khoa tổng quát",
+    "icon": "medical-outline",
+    "color": "#E7F4ED",
+    "doctorIds": [
+      "1"
+    ],
+    "description": "Khám răng miệng, đánh giá tình trạng và lập kế hoạch chăm sóc.",
+    "kind": "clinical",
+    "supportsOnline": false,
+    "services": [
+      "Khám răng miệng tổng quát",
+      "Khám răng miệng trẻ em",
+      "Tư vấn kế hoạch điều trị",
+      "Tái khám nha khoa",
+      "Khám và tư vấn phục hình"
+    ]
+  },
+  {
+    "id": "preventive",
+    "name": "Nha khoa dự phòng",
+    "icon": "shield-checkmark-outline",
+    "color": "#E7F1F5",
+    "doctorIds": [
+      "5"
+    ],
+    "description": "Vệ sinh răng, chăm sóc nha chu và phòng ngừa bệnh răng miệng.",
+    "kind": "clinical",
+    "supportsOnline": false,
+    "services": [
+      "Cạo vôi và đánh bóng răng",
+      "Vệ sinh răng trẻ em",
+      "Bôi fluor dự phòng",
+      "Trám bít hố rãnh",
+      "Chăm sóc nha chu"
+    ]
+  },
+  {
+    "id": "restorative",
+    "name": "Nha khoa bảo tồn",
+    "icon": "sparkles-outline",
+    "color": "#FCEFD9",
+    "doctorIds": [
+      "2"
+    ],
+    "description": "Trám và phục hồi răng theo chỉ định sau thăm khám.",
+    "kind": "clinical",
+    "supportsOnline": false,
+    "services": [
+      "Trám răng composite",
+      "Trám răng sữa",
+      "Phục hồi cổ răng",
+      "Phục hồi răng vỡ",
+      "Gắn lại mão răng"
+    ]
+  },
+  {
+    "id": "endodontics",
+    "name": "Điều trị nội nha",
+    "icon": "medkit-outline",
+    "color": "#F3EAF8",
+    "doctorIds": [
+      "2"
+    ],
+    "description": "Khám và điều trị tủy, theo dõi phục hồi sau điều trị.",
+    "kind": "clinical",
+    "supportsOnline": false,
+    "services": [
+      "Khám và đánh giá tủy răng",
+      "Điều trị tủy răng cửa",
+      "Điều trị tủy răng hàm nhỏ",
+      "Điều trị tủy răng hàm lớn",
+      "Tái khám sau điều trị tủy"
+    ]
+  },
+  {
+    "id": "surgery",
+    "name": "Phẫu thuật nha khoa",
+    "icon": "bandage-outline",
+    "color": "#FCE8E4",
+    "doctorIds": [
+      "4"
+    ],
+    "description": "Khám răng khôn, nhổ răng và các tiểu phẫu tại phòng khám.",
+    "kind": "clinical",
+    "supportsOnline": false,
+    "services": [
+      "Nhổ răng sữa",
+      "Nhổ răng thường",
+      "Khám và tư vấn răng khôn",
+      "Nhổ răng khôn",
+      "Cắt chỉ sau tiểu phẫu"
+    ]
+  },
+  {
+    "id": "orthodontics",
+    "name": "Chỉnh nha",
+    "icon": "happy-outline",
+    "color": "#E9F1FC",
+    "doctorIds": [
+      "3"
+    ],
+    "description": "Tư vấn niềng răng, điều chỉnh và theo dõi định kỳ.",
+    "kind": "clinical",
+    "supportsOnline": false,
+    "services": [
+      "Khám và tư vấn chỉnh nha",
+      "Lấy dấu và lập kế hoạch chỉnh nha",
+      "Điều chỉnh mắc cài định kỳ",
+      "Kiểm tra khay chỉnh nha",
+      "Làm hàm duy trì"
+    ]
+  }
+]

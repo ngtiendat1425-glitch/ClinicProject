@@ -1,0 +1,111 @@
+{
+    "capturedAt":  "2026-12-08T15:11:58.566Z",
+    "node":  "24.14.0",
+    "operatingSystem":  "win32 10.0.26300",
+    "cpu":  "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "logicalCpus":  12,
+    "ramGiB":  16,
+    "database":  "mysql",
+    "databaseVersion":  "8.0.25",
+    "snapshot":  {
+                     "doctors":  5,
+                     "services":  30,
+                     "patients":  300,
+                     "shiftsByMonth":  [
+                                           {
+                                               "month":  "2026-12",
+                                               "shifts":  210,
+                                               "doctors":  5
+                                           },
+                                           {
+                                               "month":  "2027-01",
+                                               "shifts":  260,
+                                               "doctors":  5
+                                           },
+                                           {
+                                               "month":  "2027-02",
+                                               "shifts":  240,
+                                               "doctors":  5
+                                           },
+                                           {
+                                               "month":  "2027-03",
+                                               "shifts":  60,
+                                               "doctors":  5
+                                           }
+                                       ],
+                     "appointments":  [
+                                          {
+                                              "status":  "cancelled",
+                                              "total":  80
+                                          },
+                                          {
+                                              "status":  "completed",
+                                              "total":  400
+                                          },
+                                          {
+                                              "status":  "confirmed",
+                                              "total":  180
+                                          },
+                                          {
+                                              "status":  "pending",
+                                              "total":  140
+                                          }
+                                      ],
+                     "treatments":  400,
+                     "invoices":  [
+                                      {
+                                          "status":  "paid",
+                                          "total":  360
+                                      },
+                                      {
+                                          "status":  "unpaid",
+                                          "total":  40
+                                      }
+                                  ],
+                     "completeChains":  400,
+                     "overlaps":  0,
+                     "revenueByMonth":  [
+                                            {
+                                                "month":  "2026-10",
+                                                "paid":  360,
+                                                "revenue":  "192000000"
+                                            }
+                                        ]
+                 },
+    "periodStats":  [
+                        {
+                            "month":  "2026-10",
+                            "visits":  400,
+                            "paidRevenue":  192000000
+                        }
+                    ],
+    "bookingRace":  {
+                        "clients":  20,
+                        "created":  1,
+                        "conflicts":  19,
+                        "bookingEmails":  1,
+                        "replaySameId":  true,
+                        "changedPayloadStatus":  409
+                    },
+    "load":  {
+                 "users":  20,
+                 "durationSeconds":  300.0241051,
+                 "samples":  86090,
+                 "errors":  0,
+                 "p95Ms":  104.02
+             },
+    "verification":  {
+                         "clientTestsPassed":  67,
+                         "backendTestsPassed":  15,
+                         "mysqlTestsIncluded":  2,
+                         "chromeChecksPassed":  20,
+                         "exportedPlatforms":  [
+                                                   "web",
+                                                   "android",
+                                                   "ios"
+                                               ],
+                         "authenticatedMailDelivery":  "simulated transport",
+                         "targetDeployment":  "local only",
+                         "clientUIUpdatedAt":  "2026-12-08T16:00:47.2640830+00:00"
+                     }
+}

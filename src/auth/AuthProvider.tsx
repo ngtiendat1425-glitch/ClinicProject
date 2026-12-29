@@ -7,8 +7,8 @@ import type { ActionResult } from '../data/types';
 import {
   AUTH_SESSION_KEY, demoAccount, readAuthSnapshot, writeAuthAccounts, writeAuthSession,
 } from './storage';
-import type { AuthAccount, LoginInput, RegistrationInput, StoredAuthAccount } from './types';
-import { apiConfigured } from '../services/api';
+import type { AuthAccount, LoginInput, RegistrationInput, StoredAuthAccount, UserRole } from './types';
+import { apiConfigured, isDemoEnabled } from '../services/api';
 import { AuthContext } from './context';
 import { RemoteAuthProvider } from './RemoteAuthProvider';
 import {
@@ -20,7 +20,7 @@ export { useAuth } from './context';
 
 const NOT_READY = 'Dữ liệu tài khoản đang được tải. Vui lòng thử lại.';
 const ALREADY_BUSY = 'Thao tác đang được xử lý. Vui lòng chờ.';
-const SESSION_UNAVAILABLE = 'Không thể cập nhật phiên đã lưu. Bạn có thể tiếp tục trải nghiệm dữ liệu mẫu.';
+const SESSION_UNAVAILABLE = 'Không thể cập nhật phiên đã lưu. Vui lòng thử lại.';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   return apiConfigured ? <RemoteAuthProvider>{children}</RemoteAuthProvider> : <LocalAuthProvider>{children}</LocalAuthProvider>;
@@ -53,12 +53,12 @@ export function LocalAuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         accountsRef.current = snapshot.accounts;
         writableRef.current = { accounts: snapshot.canWriteAccounts, session: snapshot.canWriteSession };
-        setAccount(snapshot.account);
+        setAccount(snapshot.account?.id === 'demo' && !isDemoEnabled ? null : snapshot.account);
         setStorageError(snapshot.storageError);
       } catch {
         if (!active) return;
         writableRef.current = { accounts: false, session: false };
-        setStorageError('Không đọc được dữ liệu tài khoản trên thiết bị. Bạn có thể trải nghiệm dữ liệu mẫu trong phiên này.');
+        setStorageError('Không đọc được dữ liệu tài khoản trên thiết bị. Vui lòng mở lại ứng dụng.');
       }
       if (active) {
         readyRef.current = true;
@@ -112,7 +112,7 @@ export function LocalAuthProvider({ children }: { children: ReactNode }) {
       const invalid = validateRegistration(clean, accountsRef.current);
       if (invalid) return { ok: false, error: invalid };
       if (!writableRef.current.accounts || !writableRef.current.session) return { ok: false, error: SESSION_UNAVAILABLE };
-      if (accountsRef.current.length >= 500) return { ok: false, error: 'Thiết bị đã đạt giới hạn tài khoản của bản demo.' };
+      if (accountsRef.current.length >= 500) return { ok: false, error: 'Thiết bị đã đạt giới hạn tài khoản cục bộ.' };
       const salt = await getRandomBytesAsync(SALT_BYTES);
       const saltHex = bytesToHex(salt);
       const passwordHashHex = await derivePasswordHash(clean.password, saltHex);
@@ -140,18 +140,19 @@ export function LocalAuthProvider({ children }: { children: ReactNode }) {
     } finally { finish(); }
   }, [begin, enqueueWrite, finish]);
 
-  const enterDemo = useCallback(async (): Promise<ActionResult> => {
+  const enterDemo = useCallback(async (role: UserRole = 'patient'): Promise<ActionResult> => {
+    if (!isDemoEnabled) return { ok: false, error: 'Chức năng kiểm thử chưa được bật.' };
     const error = begin();
     if (error) return { ok: false, error };
     try {
       if (writableRef.current.session) await enqueueWrite(() => writeAuthSession(AsyncStorage, 'demo'));
-      if (mountedRef.current) setAccount(demoAccount());
+      if (mountedRef.current) setAccount(demoAccount(role));
       return { ok: true, id: 'demo' };
     } catch {
       // Demo remains usable without replacing an unreadable or failed session.
       if (mountedRef.current) {
-        setStorageError('Đang trải nghiệm dữ liệu mẫu trong phiên này. Chưa lưu được phiên trên thiết bị.');
-        setAccount(demoAccount());
+        setStorageError('Chưa lưu được phiên trên thiết bị.');
+        setAccount(demoAccount(role));
       }
       return { ok: true, id: 'demo' };
     } finally { finish(); }

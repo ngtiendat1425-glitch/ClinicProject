@@ -15,6 +15,7 @@ function Navigation() {
   const records = useRecords();
   const catalog = useCatalog();
   const { account } = useAuth();
+  const staff = !!account && !!account.role && account.role !== 'patient';
   if (!ready || !records.ready || !catalog.ready) return <View style={styles.loading}>
     <ActivityIndicator size="large" color={colors.teal} />
     <Text style={styles.loadingText}>Đang mở hồ sơ của bạn…</Text>
@@ -27,10 +28,10 @@ function Navigation() {
       <Text style={styles.errorText}>{storageError || records.storageError}</Text>
     </View>}
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
-      <Stack.Protected guard={!account} redirectTo="/">
+      <Stack.Protected guard={!account} redirectTo={staff ? '/staff' : '/'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Protected guard={!!account} redirectTo="/login">
+      <Stack.Protected guard={!!account && !staff} redirectTo={staff ? '/staff' : '/login'}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="doctor/[id]" />
         <Stack.Screen name="book/[id]" />
@@ -41,10 +42,15 @@ function Navigation() {
         <Stack.Screen name="profile-edit" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="history" />
+      </Stack.Protected>
+      <Stack.Protected guard={false} redirectTo={staff ? '/staff' : account ? '/' : '/login'}>
         <Stack.Screen name="insurance" />
         <Stack.Screen name="health-certificates/index" />
         <Stack.Screen name="health-certificates/new" />
         <Stack.Screen name="health-certificates/[id]" />
+      </Stack.Protected>
+      <Stack.Protected guard={staff} redirectTo={account ? '/' : '/login'}>
+        <Stack.Screen name="staff/index" />
       </Stack.Protected>
       <Stack.Screen name="support" />
       <Stack.Screen name="+not-found" />
@@ -59,12 +65,14 @@ export default function RootLayout() {
 function SessionData() {
   const { ready, account, isDemo } = useAuth();
   if (!ready) return <View style={styles.loading}><ActivityIndicator size="large" color={colors.teal} /></View>;
-  const content = <RecordsProvider key={account?.id ?? 'signed-out'} accountId={account?.id ?? 'signed-out'} enabled={!!account} isDemo={isDemo}>
+  const patient = !!account && (!account.role || account.role === 'patient');
+  const sessionKey = `${account?.id ?? 'signed-out'}-${account?.role ?? 'patient'}`;
+  const content = <RecordsProvider key={sessionKey} accountId={account?.id ?? 'signed-out'} enabled={false} isDemo={isDemo}>
     <Navigation />
   </RecordsProvider>;
-  const patientData = apiConfigured && account && !isDemo ? <RemoteClinicProvider key={account.id} initialPatient={account.patient}>{content}</RemoteClinicProvider>
-    : <ClinicProvider key={account?.id ?? 'signed-out'} accountId={account?.id ?? 'signed-out'} initialPatient={account?.patient}
-      enabled={!!account} isDemo={isDemo}>{content}</ClinicProvider>;
+  const patientData = apiConfigured && account && !isDemo && patient ? <RemoteClinicProvider key={sessionKey} initialPatient={account.patient}>{content}</RemoteClinicProvider>
+    : <ClinicProvider key={sessionKey} accountId={account?.id ?? 'signed-out'} initialPatient={account?.patient}
+      enabled={patient} isDemo={isDemo && patient}>{content}</ClinicProvider>;
   return <CatalogProvider key={account?.id ?? 'signed-out'} enabled={!!account} remote={apiConfigured && !isDemo}>{patientData}</CatalogProvider>;
 }
 const styles = StyleSheet.create({

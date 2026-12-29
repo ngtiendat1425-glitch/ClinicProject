@@ -1,0 +1,112 @@
+[
+  {
+    "id": "1",
+    "name": "Nguyễn Minh Anh",
+    "title": "BS. CKI",
+    "specialty": "Nha khoa tổng quát",
+    "experience": 12,
+    "fee": 150000,
+    "initials": "MA",
+    "color": "#DDEFEA",
+    "bio": "Thăm khám tổng quát, lập kế hoạch điều trị và theo dõi sức khỏe răng miệng định kỳ.",
+    "rating": 4.9,
+    "reviewCount": 48,
+    "durationMinutes": 30,
+    "supportsOnline": false,
+    "education": [
+      "Đào tạo chuyên ngành Răng Hàm Mặt (hồ sơ minh họa)",
+      "12 năm kinh nghiệm minh họa"
+    ],
+    "languages": [
+      "Tiếng Việt"
+    ]
+  },
+  {
+    "id": "2",
+    "name": "Trần Hoàng Nam",
+    "title": "BS. CKI",
+    "specialty": "Nha khoa bảo tồn",
+    "experience": 9,
+    "fee": 150000,
+    "initials": "HN",
+    "color": "#FCE9D9",
+    "bio": "Phụ trách phục hồi răng, trám răng và điều trị nội nha theo kế hoạch cá nhân.",
+    "rating": 4.9,
+    "reviewCount": 48,
+    "durationMinutes": 30,
+    "supportsOnline": false,
+    "education": [
+      "Đào tạo chuyên ngành Răng Hàm Mặt (hồ sơ minh họa)",
+      "9 năm kinh nghiệm minh họa"
+    ],
+    "languages": [
+      "Tiếng Việt"
+    ]
+  },
+  {
+    "id": "3",
+    "name": "Lê Thu Hà",
+    "title": "ThS. BS",
+    "specialty": "Chỉnh nha",
+    "experience": 8,
+    "fee": 200000,
+    "initials": "TH",
+    "color": "#E9E4F6",
+    "bio": "Tư vấn chỉnh nha, theo dõi niềng răng và hướng dẫn chăm sóc trong quá trình điều trị.",
+    "rating": 4.9,
+    "reviewCount": 48,
+    "durationMinutes": 30,
+    "supportsOnline": false,
+    "education": [
+      "Đào tạo chuyên ngành Răng Hàm Mặt (hồ sơ minh họa)",
+      "8 năm kinh nghiệm minh họa"
+    ],
+    "languages": [
+      "Tiếng Việt"
+    ]
+  },
+  {
+    "id": "4",
+    "name": "Phạm Quang Huy",
+    "title": "BS. CKI",
+    "specialty": "Phẫu thuật nha khoa",
+    "experience": 10,
+    "fee": 200000,
+    "initials": "QH",
+    "color": "#E2ECF9",
+    "bio": "Thăm khám răng khôn, tiểu phẫu nha khoa và theo dõi tái khám sau thủ thuật.",
+    "rating": 4.9,
+    "reviewCount": 48,
+    "durationMinutes": 30,
+    "supportsOnline": false,
+    "education": [
+      "Đào tạo chuyên ngành Răng Hàm Mặt (hồ sơ minh họa)",
+      "10 năm kinh nghiệm minh họa"
+    ],
+    "languages": [
+      "Tiếng Việt"
+    ]
+  },
+  {
+    "id": "5",
+    "name": "Vũ Ngọc Mai",
+    "title": "BS.",
+    "specialty": "Nha khoa dự phòng",
+    "experience": 8,
+    "fee": 150000,
+    "initials": "NM",
+    "color": "#E7F4ED",
+    "bio": "Chăm sóc nha chu, vệ sinh răng miệng và nha khoa dự phòng cho người lớn, trẻ em.",
+    "rating": 4.9,
+    "reviewCount": 48,
+    "durationMinutes": 30,
+    "supportsOnline": false,
+    "education": [
+      "Đào tạo chuyên ngành Răng Hàm Mặt (hồ sơ minh họa)",
+      "8 năm kinh nghiệm minh họa"
+    ],
+    "languages": [
+      "Tiếng Việt"
+    ]
+  }
+]

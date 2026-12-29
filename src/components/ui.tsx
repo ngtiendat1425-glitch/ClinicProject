@@ -10,8 +10,9 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { type AppointmentStatus, type Doctor, statusLabels } from '../data/clinic';
 
 export const colors = {
-  ink: '#173B3C', teal: '#087E78', mint: '#E8F5F1', muted: '#647E7D',
-  line: '#E0EAE6', canvas: '#F6F9F8', white: '#FFFFFF', orange: '#C78B44', red: '#B54D46',
+  ink: '#142D2D', primary: '#0B6860', deep: '#123E3B', tint: '#E7F4F0', lavenderLine: '#C7E4DA',
+  teal: '#0B6860', mint: '#EDF8F3', muted: '#506762',
+  line: '#D9E7E2', canvas: '#F4F8F6', white: '#FFFFFF', orange: '#C78B44', red: '#A33D39',
 };
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -19,20 +20,23 @@ export function Icon({ name, size = 22, color = colors.teal }: { name: IconName;
   return <Ionicons name={name} size={size} color={typeof color === 'number' ? colors.teal : color ?? colors.teal} />;
 }
 
-export function Screen({ children, scroll = true, style }: {
-  children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>;
+export function Screen({ children, scroll = true, style, footer }: {
+  children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; footer?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
-  const contentStyle = [s.content, { paddingBottom: Math.max(28, insets.bottom + 16) }, style];
+  const contentStyle = [s.content, { paddingBottom: footer ? 22 : Math.max(28, insets.bottom + 16) }, style];
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={s.safe}>
       <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         {scroll ? (
-          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+          <ScrollView style={s.flex} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false} contentContainerStyle={contentStyle}>
             {children}
           </ScrollView>
         ) : <View style={[...contentStyle, s.flex]}>{children}</View>}
+        {!!footer && <View style={[s.footer, { paddingBottom: Math.max(12, insets.bottom) }]}>
+          <View style={s.footerContent}>{footer}</View>
+        </View>}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -45,7 +49,7 @@ export function PageHeader({ title, subtitle, back, right }: {
     <View style={s.header}>
       {back && <Pressable accessibilityRole="button" accessibilityLabel="Quay lại"
         onPress={() => router.canGoBack() ? router.back() : router.replace('/')} style={s.back}>
-        <Icon name="arrow-back" />
+        <Icon name="arrow-back" color={colors.primary} />
       </Pressable>}
       <View style={s.flex}>
         <Text accessibilityRole="header" style={s.title}>{title}</Text>
@@ -64,7 +68,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, icon, lo
   title: string; onPress: () => void; variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean; icon?: IconName; loading?: boolean;
 }) {
-  const foreground = variant === 'primary' ? colors.white : variant === 'danger' ? colors.red : colors.teal;
+  const foreground = variant === 'primary' ? colors.white : variant === 'danger' ? colors.red : colors.primary;
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: disabled || loading, busy: loading }}
       aria-disabled={disabled || loading} aria-busy={loading}
@@ -81,7 +85,7 @@ export function Field({ label, error, style, ...props }: TextInputProps & { labe
   return (
     <View style={s.field}>
       <Text style={s.label}>{label}</Text>
-      <TextInput accessibilityLabel={label} placeholderTextColor="#819591" {...props}
+      <TextInput accessibilityLabel={label} placeholderTextColor="#686B80" {...props}
         style={[s.input, props.multiline && s.multiline, !!error && s.inputError, style]} />
       {!!error && <Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
     </View>
@@ -129,16 +133,18 @@ export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?
 
 const s = StyleSheet.create({
   flex: { flex: 1 }, safe: { flex: 1, backgroundColor: colors.canvas },
-  content: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 18, gap: 16 },
+  content: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 18, gap: 16 },
+  footer: { backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10 },
+  footerContent: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 18, gap: 9 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6, minHeight: 55 },
   back: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 15,
     backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  title: { fontSize: 26, lineHeight: 34, letterSpacing: -.7, color: colors.ink, fontWeight: '800' },
+  title: { fontSize: 25, lineHeight: 32, letterSpacing: -.5, color: colors.ink, fontWeight: '700' },
   subtitle: { color: colors.muted, fontSize: 13, lineHeight: 20, marginTop: 4 },
-  card: { padding: 18, backgroundColor: colors.white, borderRadius: 22, borderWidth: 1, borderColor: colors.line, gap: 12 },
-  button: { minHeight: 50, borderRadius: 14, paddingHorizontal: 17, paddingVertical: 13,
+  card: { padding: 18, backgroundColor: colors.white, borderRadius: 20, borderWidth: 1, borderColor: colors.line, gap: 12 },
+  button: { minHeight: 50, borderRadius: 13, paddingHorizontal: 17, paddingVertical: 13,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
-  primary: { backgroundColor: colors.teal }, secondary: { backgroundColor: colors.mint, borderWidth: 1, borderColor: '#CFE5DB' },
+  primary: { backgroundColor: colors.primary }, secondary: { backgroundColor: colors.tint, borderWidth: 1, borderColor: colors.lavenderLine },
   danger: { backgroundColor: '#FFF3F1', borderWidth: 1, borderColor: '#EFD4D0' },
   buttonText: { fontSize: 14, fontWeight: '700', textAlign: 'center' }, disabled: { opacity: .45 }, pressed: { opacity: .75 },
   field: { gap: 8 }, label: { fontSize: 14, color: colors.ink, fontWeight: '600' },

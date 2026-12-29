@@ -1,0 +1,94 @@
+@startuml dental_components
+title Kiến trúc thành phần - theo mã nguồn hiện tại
+skinparam componentStyle rectangle
+package "Ứng dụng Expo SDK 58 / React Native" {
+  [Expo Router\nMàn hình khách hàng / nhân viên] as Screens
+  [AuthProvider\nLocalAuthProvider / RemoteAuthProvider] as AuthClient
+  [CatalogProvider / ClinicProvider\nRemoteClinicProvider / StaffProvider] as State
+  [HTTP client\nJSON, Bearer token, timeout] as HTTP
+  [SecureStore\nToken trên Android / iOS] as TokenStore
+  [Kho demo cục bộ\nkhác dữ liệu API] as Demo
+  Screens --> AuthClient
+  Screens --> State
+  AuthClient --> TokenStore
+  AuthClient --> HTTP
+  State --> HTTP
+  State --> Demo
+}
+package "Node.js 24 / Express 5 REST API" {
+  [Middleware Express\nCORS, giới hạn yêu cầu, JWT và phiên] as Security
+  package "Controller" {
+    [app.js\nRoutes /api/v1] as Routes
+  }
+  package "Service" {
+    [AuthService] as AuthService
+    [CatalogService] as CatalogService
+    [AppointmentService] as AppointmentService
+    [StaffService] as StaffService
+    [RecordService / FileService] as Records
+    [AppointmentJobs\nHết hạn giữ chỗ / email nhắc lịch] as Jobs
+  }
+  package "Repository" {
+    [db.js\nSQL tham số hóa + transaction] as Repository
+  }
+  Security --> AuthService
+  Security --> Routes
+  Routes --> AuthService
+  Routes --> CatalogService
+  Routes --> AppointmentService
+  Routes --> StaffService
+  Routes --> Records
+  StaffService --> AppointmentService
+  StaffService --> Repository
+  AppointmentService --> Repository
+  CatalogService --> Repository
+  AuthService --> Repository
+  Records --> Repository
+  Jobs --> AppointmentService
+  Jobs --> Repository
+}
+database "MySQL (triển khai)\nSQLite (phát triển / kiểm thử)" as DB
+cloud "SMTP được cấu hình" as SMTP
+HTTP --> Security : HTTPS /api/v1
+Repository --> DB : mysql2 / node:sqlite
+Jobs --> SMTP : email outbox + retry
+note bottom of Demo
+Dữ liệu demo nhân viên chỉ ở bộ nhớ phiên.
+Phiên API không tự chuyển sang demo khi lỗi.
+end note
+@enduml
+
+@startuml dental_deployment
+title Mô hình triển khai dự kiến - chưa xác nhận cloud / APK thực tế
+node "Thiết bị Android / iOS" as Mobile {
+  artifact "Ứng dụng React Native\nExpo / EAS Build" as App
+}
+node "Trình duyệt phát triển / kiểm thử" as Browser {
+  artifact "Expo web export" as Web
+}
+node "Hosting / VPS / cloud (cần cấu hình)" as Cloud {
+  node "Reverse proxy / ingress" as Proxy {
+    artifact "Tên miền + chứng chỉ TLS" as TLS
+  }
+  node "Node.js 24" as Runtime {
+    artifact "Express REST API" as API
+    artifact "Tác vụ định kỳ" as Scheduler
+  }
+  database "MySQL / InnoDB\nMigration SQL V1-V5" as MySQL
+  artifact "Biến môi trường server\nDB / JWT / SMTP" as Env
+}
+cloud "SMTP provider" as SMTP
+App --> TLS : HTTPS + JSON + JWT
+Web --> TLS : HTTPS + CORS origin rõ ràng
+TLS --> API : proxy nội bộ
+API --> MySQL : mysql2 / transaction
+Scheduler --> MySQL : expire / outbox
+Scheduler --> SMTP : SMTP cấu hình qua env
+Env ..> API
+Env ..> Scheduler
+note bottom of Mobile
+Mã nguồn chưa chứng minh đã có APK, cài trên
+thiết bị thật hoặc API công khai hoạt động.
+Không chứa mật khẩu DB / JWT / SMTP trong app.
+end note
+@enduml

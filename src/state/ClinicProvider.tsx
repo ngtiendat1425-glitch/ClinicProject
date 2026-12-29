@@ -111,14 +111,14 @@ export function ClinicProvider({ children, accountId = 'demo', initialPatient, i
             canWriteRef.current = true;
           } else {
             // Preserve unreadable storage for recovery instead of overwriting it.
-            setStorageError('Dữ liệu đã lưu không hợp lệ. Ứng dụng đang dùng dữ liệu demo tạm thời trong phiên này.');
+            setStorageError('Dữ liệu đã lưu không hợp lệ. Dữ liệu gốc được giữ lại.');
           }
         } else {
           canWriteRef.current = true;
         }
       } catch {
         if (!active) return;
-        setStorageError('Không đọc được dữ liệu trên thiết bị. Ứng dụng đang dùng dữ liệu demo tạm thời trong phiên này.');
+        setStorageError('Không đọc được dữ liệu trên thiết bị. Vui lòng mở lại ứng dụng.');
       }
       if (!active) return;
       stateRef.current = next;
@@ -163,7 +163,8 @@ export function ClinicProvider({ children, accountId = 'demo', initialPatient, i
       appointments: [{
         id, doctorId: input.doctorId, service: input.service, date: input.date,
         time: input.time, reason: input.reason.trim(), status: 'pending', createdAt,
-        holdExpiresAt, durationMinutes: serviceDuration(doctor, input.service), fee: serviceFee(doctor, input.service),
+        holdExpiresAt, durationMinutes: serviceDuration(doctor, input.service, input.serviceId), fee: serviceFee(doctor, input.service, input.serviceId),
+        ...(input.serviceId ? { serviceId: input.serviceId } : {}),
         ...(input.insurance ? { insurance: { ...input.insurance } } : {}),
         ...(input.healthCheckPurpose ? { healthCheckPurpose: input.healthCheckPurpose } : {}),
       }, ...current.appointments],

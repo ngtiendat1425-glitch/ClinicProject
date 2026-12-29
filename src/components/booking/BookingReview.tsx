@@ -3,8 +3,8 @@ import { Card, colors, Notice } from '../ui';
 import { formatDate, serviceLabels, type ServiceType } from '../../data/clinic';
 import { useCatalog } from '../../state/CatalogProvider';
 
-export function BookingReview({ patientName, service, date, time, duration, reason }: {
-  patientName: string; service: ServiceType; date: string; time: string; duration: number; reason: string;
+export function BookingReview({ patientName, service, serviceName, date, time, duration, reason }: {
+  patientName: string; service: ServiceType; serviceName?: string; date: string; time: string; duration: number; reason: string;
 }) {
   const { isRemote } = useCatalog();
   return (
@@ -12,16 +12,16 @@ export function BookingReview({ patientName, service, date, time, duration, reas
       <Card>
         <Text style={styles.title}>Thông tin lịch hẹn</Text>
         <SummaryRow label="Người khám" value={patientName} />
+        {!!serviceName && <SummaryRow label="Dịch vụ" value={serviceName} />}
         <SummaryRow label="Hình thức" value={serviceLabels[service]} />
         <SummaryRow label="Ngày khám" value={formatDate(date)} />
         <SummaryRow label="Giờ khám" value={`${time} · ${duration} phút`} />
-        <SummaryRow label="Địa điểm" value={service === 'online' ? 'Tư vấn trực tuyến' : 'Phòng khám An Tâm'} />
+        <SummaryRow label="Địa điểm" value="Nha khoa An Tâm" />
         <View style={styles.reasonBlock}>
           <Text style={styles.label}>Lý do khám</Text><Text style={styles.reason}>{reason.trim()}</Text>
         </View>
       </Card>
-      <Notice>{isRemote ? 'Yêu cầu được gửi đến phòng khám để xác nhận. Chỗ được giữ tối đa 30 phút trong khi chờ xử lý.' : 'Yêu cầu đặt lịch sẽ ở trạng thái chờ xác nhận và giữ chỗ trong 30 phút. Bản trải nghiệm lưu lịch hẹn trên thiết bị này.'}</Notice>
-      {service === 'online' && <Notice>Video chưa được kết nối trong bản trải nghiệm. Bạn có thể xem lịch và chuẩn bị cho buổi tư vấn.</Notice>}
+      <Notice>{isRemote ? 'Phòng khám giữ chỗ tối đa 30 phút trong khi chờ xác nhận.' : 'Lịch hẹn sẽ được lưu trên thiết bị này, chưa gửi đến phòng khám.'}</Notice>
     </>
   );
 }

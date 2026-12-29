@@ -1,0 +1,65 @@
+@startuml dental_booking_sequence
+title UC02 - Đặt lịch đồng thời và chống trùng khung giờ
+actor "Khách hàng" as Patient
+participant "Màn hình đặt lịch" as UI
+participant "Middleware Express / AuthService" as Auth
+participant "Route Express trong app.js" as Controller
+participant "AppointmentService" as Service
+participant "Repository SQL trong db.js" as Repository
+database "MySQL / InnoDB" as DB
+Patient -> UI : Chọn dịch vụ, bác sĩ, ngày
+UI -> Controller : GET /doctors/{id}/availability\n?date&service=in-person&serviceId
+Controller -> Service : availability(actor, doctor, date, service, serviceId)
+Service -> Repository : Đọc ca làm việc và lịch đang hiệu lực
+Repository -> DB : SELECT schedules / conflicts
+DB --> Repository : Ca và khoảng thời gian đã chiếm
+Repository --> Service : Dữ liệu lịch
+Service --> UI : Danh sách giờ còn trống\n(chỉ là ảnh chụp tại thời điểm truy vấn)
+Patient -> UI : Xác nhận đặt lịch
+UI -> Auth : POST /appointments + Bearer JWT
+Auth -> Auth : Kiểm tra HS256, issuer, audience, exp\nvà token_hash chưa thu hồi
+Auth -> Controller : actor là ID của tài khoản đã xác thực
+Controller -> Service : book(actor, body)
+Service -> Auth : requireRole(actor, patient)
+group db.transaction (READ COMMITTED)
+  Service -> Repository : lockDoctor(doctorId)
+  Repository -> DB : SELECT doctor_locks FOR UPDATE
+  note right of DB
+  Mọi giao dịch cùng bác sĩ chờ khóa này.
+  Khóa bệnh nhân ngăn đặt trùng với bác sĩ khác.
+  end note
+  Service -> Repository : lockPatient(accountId)
+  Repository -> DB : SELECT patient_accounts FOR UPDATE
+  Service -> Service : Hết hạn các giữ chỗ quá 30 phút
+  Service -> Service : Kiểm tra dịch vụ đang hoạt động và đúng bác sĩ
+  Service -> Repository : Kiểm tra lại availability trong transaction
+  Repository -> DB : SELECT lịch chồng khoảng và ca làm việc
+  alt Khung giờ đã bị đặt / ngoài ca / không hợp lệ
+    Service --> Controller : ApiError 409
+    Service -> DB : ROLLBACK
+    Controller --> UI : 409 + thông báo chọn lại giờ
+  else Khung giờ hợp lệ
+    Service -> Repository : INSERT appointments(status=pending)
+    Repository -> DB : INSERT lịch hẹn, giữ chỗ 30 phút
+    loop Mỗi đoạn 5 phút của dịch vụ
+      Repository -> DB : INSERT appointment_slots\nPK(doctor_id, starts_at)
+    end
+    alt Vi phạm unique slot ở cơ sở dữ liệu
+      DB --> Service : Duplicate key
+      Service -> DB : ROLLBACK toàn bộ lịch và slot
+      Controller --> UI : 409
+    else Giữ chỗ thành công
+      Service -> Repository : INSERT notification + email_outbox(kind=booking)
+      Service -> DB : COMMIT
+      Controller --> UI : 201 + lịch pending
+      UI --> Patient : Chờ phòng khám xác nhận
+    end
+  end
+end
+note over Service,DB
+Hủy / hết hạn / hoàn tất giải phóng appointment_slots.
+Đổi lịch: khóa cùng thứ tự, kiểm tra lại ca và slot;
+nếu lỗi, transaction rollback phục hồi lịch cũ.
+SQLite phát triển dùng BEGIN IMMEDIATE và hàng đợi ghi.
+end note
+@enduml

@@ -2,6 +2,7 @@ export type ServiceType = 'in-person' | 'online';
 export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'expired';
 
 export type Doctor = {
+  departmentIds?: string[];
   id: string;
   name: string;
   title: string;
@@ -34,6 +35,7 @@ export type Appointment = {
   id: string;
   doctorId: string;
   service: ServiceType;
+  serviceId?: string;
   date: string;
   time: string;
   durationMinutes: number;
@@ -75,6 +77,6 @@ export type ClinicState = {
   notifications: ClinicNotification[];
 };
 
-export type BookingInput = Pick<Appointment, 'doctorId' | 'service' | 'date' | 'time' | 'reason' | 'insurance' | 'healthCheckPurpose'>;
+export type BookingInput = Pick<Appointment, 'doctorId' | 'service' | 'serviceId' | 'date' | 'time' | 'reason' | 'insurance' | 'healthCheckPurpose'>;
 export type ActionResult = { ok: true; id?: string } | { ok: false; error: string };
 

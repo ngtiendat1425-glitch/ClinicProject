@@ -1,0 +1,242 @@
+[
+  {
+    "id": "sv-01",
+    "name": "Khám răng miệng tổng quát",
+    "category": "general",
+    "price": 150000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-02",
+    "name": "Khám răng miệng trẻ em",
+    "category": "general",
+    "price": 150000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-03",
+    "name": "Tư vấn kế hoạch điều trị",
+    "category": "general",
+    "price": 200000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-04",
+    "name": "Tái khám nha khoa",
+    "category": "general",
+    "price": 100000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-05",
+    "name": "Khám và tư vấn phục hình",
+    "category": "general",
+    "price": 200000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-06",
+    "name": "Cạo vôi và đánh bóng răng",
+    "category": "preventive",
+    "price": 300000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-07",
+    "name": "Vệ sinh răng trẻ em",
+    "category": "preventive",
+    "price": 200000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-08",
+    "name": "Bôi fluor dự phòng",
+    "category": "preventive",
+    "price": 250000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-09",
+    "name": "Trám bít hố rãnh",
+    "category": "preventive",
+    "price": 300000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-10",
+    "name": "Chăm sóc nha chu",
+    "category": "preventive",
+    "price": 500000,
+    "durationMinutes": 60,
+    "active": true
+  },
+  {
+    "id": "sv-11",
+    "name": "Trám răng composite",
+    "category": "restorative",
+    "price": 400000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-12",
+    "name": "Trám răng sữa",
+    "category": "restorative",
+    "price": 250000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-13",
+    "name": "Phục hồi cổ răng",
+    "category": "restorative",
+    "price": 450000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-14",
+    "name": "Phục hồi răng vỡ",
+    "category": "restorative",
+    "price": 700000,
+    "durationMinutes": 60,
+    "active": true
+  },
+  {
+    "id": "sv-15",
+    "name": "Gắn lại mão răng",
+    "category": "restorative",
+    "price": 350000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-16",
+    "name": "Khám và đánh giá tủy răng",
+    "category": "endodontics",
+    "price": 200000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-17",
+    "name": "Điều trị tủy răng cửa",
+    "category": "endodontics",
+    "price": 1000000,
+    "durationMinutes": 60,
+    "active": true
+  },
+  {
+    "id": "sv-18",
+    "name": "Điều trị tủy răng hàm nhỏ",
+    "category": "endodontics",
+    "price": 1500000,
+    "durationMinutes": 60,
+    "active": true
+  },
+  {
+    "id": "sv-19",
+    "name": "Điều trị tủy răng hàm lớn",
+    "category": "endodontics",
+    "price": 2000000,
+    "durationMinutes": 90,
+    "active": true
+  },
+  {
+    "id": "sv-20",
+    "name": "Tái khám sau điều trị tủy",
+    "category": "endodontics",
+    "price": 150000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-21",
+    "name": "Nhổ răng sữa",
+    "category": "surgery",
+    "price": 150000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-22",
+    "name": "Nhổ răng thường",
+    "category": "surgery",
+    "price": 500000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-23",
+    "name": "Khám và tư vấn răng khôn",
+    "category": "surgery",
+    "price": 200000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-24",
+    "name": "Nhổ răng khôn",
+    "category": "surgery",
+    "price": 2000000,
+    "durationMinutes": 60,
+    "active": true
+  },
+  {
+    "id": "sv-25",
+    "name": "Cắt chỉ sau tiểu phẫu",
+    "category": "surgery",
+    "price": 100000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-26",
+    "name": "Khám và tư vấn chỉnh nha",
+    "category": "orthodontics",
+    "price": 200000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-27",
+    "name": "Lấy dấu và lập kế hoạch chỉnh nha",
+    "category": "orthodontics",
+    "price": 1000000,
+    "durationMinutes": 60,
+    "active": true
+  },
+  {
+    "id": "sv-28",
+    "name": "Điều chỉnh mắc cài định kỳ",
+    "category": "orthodontics",
+    "price": 500000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-29",
+    "name": "Kiểm tra khay chỉnh nha",
+    "category": "orthodontics",
+    "price": 400000,
+    "durationMinutes": 30,
+    "active": true
+  },
+  {
+    "id": "sv-30",
+    "name": "Làm hàm duy trì",
+    "category": "orthodontics",
+    "price": 1500000,
+    "durationMinutes": 60,
+    "active": true
+  }
+]

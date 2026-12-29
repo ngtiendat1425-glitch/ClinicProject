@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_booking_reception" targetNamespace="https://antam.example/design">
+  <bpmn:collaboration id="Collaboration_booking_reception"><bpmn:participant id="Pool_booking_reception" name="Đặt lịch - tiếp đón" processRef="Process_booking_reception" /></bpmn:collaboration>
+  <bpmn:process id="Process_booking_reception" name="Đặt lịch - tiếp đón" isExecutable="false">
+    <bpmn:documentation>Thiết kế suy ra từ đề cương và mã nguồn; cần xác nhận bằng khảo sát phòng khám thực tế. Đây là nguồn BPMN 2.0, chưa tuyên bố đã nghiệm thu hoặc triển khai quy trình.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_booking_reception">
+      <bpmn:lane id="Lane_booking_reception_0" name="Khách hàng">
+        <bpmn:flowNodeRef>B_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Choose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Time</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Arrive</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_booking_reception_1" name="Hệ thống">
+        <bpmn:flowNodeRef>B_Load</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Reserve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Available</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Expire</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_EndExpired</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Cancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_EndCancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Email</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_booking_reception_2" name="Lễ tân">
+        <bpmn:flowNodeRef>B_Review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Expiry</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_CheckIn</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_End</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="B_Start" name="Có nhu cầu khám">
+      <bpmn:outgoing>BF_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="B_Choose" name="Chọn dịch vụ và bác sĩ">
+      <bpmn:incoming>BF_1</bpmn:incoming>
+      <bpmn:outgoing>BF_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="B_Load" name="Tra cứu ca và giờ trống">
+      <bpmn:incoming>BF_2</bpmn:incoming>
+      <bpmn:outgoing>BF_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="B_Time" name="Chọn giờ, xác nhận thông tin">
+      <bpmn:incoming>BF_3</bpmn:incoming>
+      <bpmn:incoming>BF_Retry</bpmn:incoming>
+      <bpmn:outgoing>BF_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="B_Reserve" name="Đặt lịch trong transaction, khóa và unique slot">
+      <bpmn:incoming>BF_4</bpmn:incoming>
+      <bpmn:outgoing>BF_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B_Available" name="Giữ chỗ thành công?" default="BF_Retry">
+      <bpmn:incoming>BF_5</bpmn:incoming>
+      <bpmn:outgoing>BF_OK</bpmn:outgoing>
+      <bpmn:outgoing>BF_Retry</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="B_Review" name="Xem và xử lý lịch chờ xác nhận">
+      <bpmn:incoming>BF_OK</bpmn:incoming>
+      <bpmn:outgoing>BF_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="B_Expiry" name="30 phút chưa xác nhận" attachedToRef="B_Review" cancelActivity="true">
+      <bpmn:outgoing>BF_Timer</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Timer_B_Expiry"><bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT30M</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="B_Expire" name="Hết hạn lịch, giải phóng slot">
+      <bpmn:incoming>BF_Timer</bpmn:incoming>
+      <bpmn:outgoing>BF_Expired</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B_EndExpired" name="Lịch hết hạn">
+      <bpmn:incoming>BF_Expired</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="B_Approve" name="Xác nhận hay hủy?" default="BF_Reject">
+      <bpmn:incoming>BF_6</bpmn:incoming>
+      <bpmn:outgoing>BF_Approved</bpmn:outgoing>
+      <bpmn:outgoing>BF_Reject</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="B_Confirm" name="Xác nhận lịch">
+      <bpmn:incoming>BF_Approved</bpmn:incoming>
+      <bpmn:outgoing>BF_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="B_Cancel" name="Hủy kèm lý do, giải phóng slot">
+      <bpmn:incoming>BF_Reject</bpmn:incoming>
+      <bpmn:outgoing>BF_CancelEnd</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B_EndCancel" name="Đã hủy">
+      <bpmn:incoming>BF_CancelEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="B_Email" name="Ghi thông báo, email xác nhận vào outbox">
+      <bpmn:incoming>BF_7</bpmn:incoming>
+      <bpmn:outgoing>BF_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="B_Arrive" name="Đến phòng khám theo lịch">
+      <bpmn:incoming>BF_8</bpmn:incoming>
+      <bpmn:outgoing>BF_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="B_CheckIn" name="Kiểm tra lịch hôm nay và tiếp đón khách">
+      <bpmn:incoming>BF_9</bpmn:incoming>
+      <bpmn:outgoing>BF_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="B_End" name="Sẵn sàng khám">
+      <bpmn:incoming>BF_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="BF_1" sourceRef="B_Start" targetRef="B_Choose" />
+    <bpmn:sequenceFlow id="BF_2" sourceRef="B_Choose" targetRef="B_Load" />
+    <bpmn:sequenceFlow id="BF_3" sourceRef="B_Load" targetRef="B_Time" />
+    <bpmn:sequenceFlow id="BF_4" sourceRef="B_Time" targetRef="B_Reserve" />
+    <bpmn:sequenceFlow id="BF_5" sourceRef="B_Reserve" targetRef="B_Available" />
+    <bpmn:sequenceFlow id="BF_OK" sourceRef="B_Available" targetRef="B_Review" name="Có" />
+    <bpmn:sequenceFlow id="BF_Retry" sourceRef="B_Available" targetRef="B_Time" name="Không: chọn lại giờ" />
+    <bpmn:sequenceFlow id="BF_6" sourceRef="B_Review" targetRef="B_Approve" />
+    <bpmn:sequenceFlow id="BF_Timer" sourceRef="B_Expiry" targetRef="B_Expire" />
+    <bpmn:sequenceFlow id="BF_Expired" sourceRef="B_Expire" targetRef="B_EndExpired" />
+    <bpmn:sequenceFlow id="BF_Approved" sourceRef="B_Approve" targetRef="B_Confirm" name="Xác nhận" />
+    <bpmn:sequenceFlow id="BF_Reject" sourceRef="B_Approve" targetRef="B_Cancel" name="Hủy" />
+    <bpmn:sequenceFlow id="BF_CancelEnd" sourceRef="B_Cancel" targetRef="B_EndCancel" />
+    <bpmn:sequenceFlow id="BF_7" sourceRef="B_Confirm" targetRef="B_Email" />
+    <bpmn:sequenceFlow id="BF_8" sourceRef="B_Email" targetRef="B_Arrive" />
+    <bpmn:sequenceFlow id="BF_9" sourceRef="B_Arrive" targetRef="B_CheckIn" />
+    <bpmn:sequenceFlow id="BF_10" sourceRef="B_CheckIn" targetRef="B_End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_booking_reception"><bpmndi:BPMNPlane id="Plane_booking_reception" bpmnElement="Collaboration_booking_reception">
+    <bpmndi:BPMNShape id="Shape_Pool_booking_reception" bpmnElement="Pool_booking_reception" isHorizontal="true"><dc:Bounds x="80" y="80" width="2446" height="600" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_booking_reception_0" bpmnElement="Lane_booking_reception_0" isHorizontal="true"><dc:Bounds x="110" y="80" width="2416" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_booking_reception_1" bpmnElement="Lane_booking_reception_1" isHorizontal="true"><dc:Bounds x="110" y="280" width="2416" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_booking_reception_2" bpmnElement="Lane_booking_reception_2" isHorizontal="true"><dc:Bounds x="110" y="480" width="2416" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Start" bpmnElement="B_Start"><dc:Bounds x="170" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Choose" bpmnElement="B_Choose"><dc:Bounds x="260" y="115" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Load" bpmnElement="B_Load"><dc:Bounds x="460" y="315" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Time" bpmnElement="B_Time"><dc:Bounds x="660" y="115" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Reserve" bpmnElement="B_Reserve"><dc:Bounds x="860" y="315" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Available" bpmnElement="B_Available" isMarkerVisible="true"><dc:Bounds x="1060" y="325" width="50" height="50" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Review" bpmnElement="B_Review"><dc:Bounds x="1210" y="515" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Expiry" bpmnElement="B_Expiry"><dc:Bounds x="1310" y="567" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Expire" bpmnElement="B_Expire"><dc:Bounds x="1220" y="405" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_EndExpired" bpmnElement="B_EndExpired"><dc:Bounds x="1430" y="422" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Approve" bpmnElement="B_Approve" isMarkerVisible="true"><dc:Bounds x="1420" y="525" width="50" height="50" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Confirm" bpmnElement="B_Confirm"><dc:Bounds x="1560" y="315" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Cancel" bpmnElement="B_Cancel"><dc:Bounds x="1560" y="405" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_EndCancel" bpmnElement="B_EndCancel"><dc:Bounds x="1760" y="422" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Email" bpmnElement="B_Email"><dc:Bounds x="1760" y="315" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_Arrive" bpmnElement="B_Arrive"><dc:Bounds x="1970" y="115" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_CheckIn" bpmnElement="B_CheckIn"><dc:Bounds x="2180" y="515" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_B_End" bpmnElement="B_End"><dc:Bounds x="2390" y="532" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Edge_BF_1" bpmnElement="BF_1"><di:waypoint x="206" y="150" /><di:waypoint x="233" y="150" /><di:waypoint x="233" y="150" /><di:waypoint x="260" y="150" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_2" bpmnElement="BF_2"><di:waypoint x="410" y="150" /><di:waypoint x="435" y="150" /><di:waypoint x="435" y="350" /><di:waypoint x="460" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_3" bpmnElement="BF_3"><di:waypoint x="610" y="350" /><di:waypoint x="635" y="350" /><di:waypoint x="635" y="150" /><di:waypoint x="660" y="150" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_4" bpmnElement="BF_4"><di:waypoint x="810" y="150" /><di:waypoint x="835" y="150" /><di:waypoint x="835" y="350" /><di:waypoint x="860" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_5" bpmnElement="BF_5"><di:waypoint x="1010" y="350" /><di:waypoint x="1035" y="350" /><di:waypoint x="1035" y="350" /><di:waypoint x="1060" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_OK" bpmnElement="BF_OK"><di:waypoint x="1110" y="350" /><di:waypoint x="1160" y="350" /><di:waypoint x="1160" y="550" /><di:waypoint x="1210" y="550" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_Retry" bpmnElement="BF_Retry"><di:waypoint x="1085" y="325" /><di:waypoint x="1085" y="95" /><di:waypoint x="735" y="95" /><di:waypoint x="735" y="115" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_6" bpmnElement="BF_6"><di:waypoint x="1360" y="550" /><di:waypoint x="1390" y="550" /><di:waypoint x="1390" y="550" /><di:waypoint x="1420" y="550" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_Timer" bpmnElement="BF_Timer"><di:waypoint x="1328" y="567" /><di:waypoint x="1328" y="385" /><di:waypoint x="1295" y="385" /><di:waypoint x="1295" y="405" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_Expired" bpmnElement="BF_Expired"><di:waypoint x="1370" y="440" /><di:waypoint x="1400" y="440" /><di:waypoint x="1400" y="440" /><di:waypoint x="1430" y="440" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_Approved" bpmnElement="BF_Approved"><di:waypoint x="1470" y="550" /><di:waypoint x="1515" y="550" /><di:waypoint x="1515" y="350" /><di:waypoint x="1560" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_Reject" bpmnElement="BF_Reject"><di:waypoint x="1470" y="550" /><di:waypoint x="1515" y="550" /><di:waypoint x="1515" y="440" /><di:waypoint x="1560" y="440" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_CancelEnd" bpmnElement="BF_CancelEnd"><di:waypoint x="1710" y="440" /><di:waypoint x="1735" y="440" /><di:waypoint x="1735" y="440" /><di:waypoint x="1760" y="440" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_7" bpmnElement="BF_7"><di:waypoint x="1710" y="350" /><di:waypoint x="1735" y="350" /><di:waypoint x="1735" y="350" /><di:waypoint x="1760" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_8" bpmnElement="BF_8"><di:waypoint x="1910" y="350" /><di:waypoint x="1940" y="350" /><di:waypoint x="1940" y="150" /><di:waypoint x="1970" y="150" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_9" bpmnElement="BF_9"><di:waypoint x="2120" y="150" /><di:waypoint x="2150" y="150" /><di:waypoint x="2150" y="550" /><di:waypoint x="2180" y="550" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_BF_10" bpmnElement="BF_10"><di:waypoint x="2330" y="550" /><di:waypoint x="2360" y="550" /><di:waypoint x="2360" y="550" /><di:waypoint x="2390" y="550" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

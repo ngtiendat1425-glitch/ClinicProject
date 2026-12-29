@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_treatment_payment" targetNamespace="https://antam.example/design">
+  <bpmn:collaboration id="Collaboration_treatment_payment"><bpmn:participant id="Pool_treatment_payment" name="Khám điều trị - thanh toán" processRef="Process_treatment_payment" /></bpmn:collaboration>
+  <bpmn:process id="Process_treatment_payment" name="Khám điều trị - thanh toán" isExecutable="false">
+    <bpmn:documentation>Thiết kế suy ra từ đề cương và mã nguồn; cần xác nhận bằng khảo sát phòng khám thực tế. Đây là nguồn BPMN 2.0, chưa tuyên bố đã nghiệm thu hoặc triển khai quy trình.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_treatment_payment">
+      <bpmn:lane id="Lane_treatment_payment_0" name="Bác sĩ">
+        <bpmn:flowNodeRef>T_Open</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Diagnosis</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Services</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_treatment_payment_1" name="Hệ thống">
+        <bpmn:flowNodeRef>T_Auth</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Allowed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Denied</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_AuditRead</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Save</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Eligible</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Invoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_InvoiceError</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_MarkPaid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_treatment_payment_2" name="Lễ tân">
+        <bpmn:flowNodeRef>T_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_RequestInvoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Receipt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Enough</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_treatment_payment_3" name="Khách hàng">
+        <bpmn:flowNodeRef>T_Pay</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="T_Start" name="Khách đã tiếp đón">
+      <bpmn:outgoing>TF_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T_Auth" name="Kiểm tra vai trò và bác sĩ phụ trách">
+      <bpmn:incoming>TF_1</bpmn:incoming>
+      <bpmn:outgoing>TF_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="T_Allowed" name="Được quyền?" default="TF_Denied">
+      <bpmn:incoming>TF_2</bpmn:incoming>
+      <bpmn:outgoing>TF_Allowed</bpmn:outgoing>
+      <bpmn:outgoing>TF_Denied</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="T_Denied" name="Từ chối 403">
+      <bpmn:incoming>TF_Denied</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="T_Open" name="Mở hồ sơ và thăm khám">
+      <bpmn:incoming>TF_Allowed</bpmn:incoming>
+      <bpmn:outgoing>TF_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T_AuditRead" name="Ghi nhật ký truy cập hồ sơ">
+      <bpmn:incoming>TF_3</bpmn:incoming>
+      <bpmn:outgoing>TF_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T_Diagnosis" name="Ghi chẩn đoán và vùng răng">
+      <bpmn:incoming>TF_4</bpmn:incoming>
+      <bpmn:outgoing>TF_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Services" name="Chọn dịch vụ đã làm, ghi chú và tái khám">
+      <bpmn:incoming>TF_5</bpmn:incoming>
+      <bpmn:outgoing>TF_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T_Save" name="Lưu phiếu, audit; hoàn tất lượt khám, giải phóng slot">
+      <bpmn:incoming>TF_6</bpmn:incoming>
+      <bpmn:outgoing>TF_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T_RequestInvoice" name="Yêu cầu lập hóa đơn theo lịch hoàn tất">
+      <bpmn:incoming>TF_7</bpmn:incoming>
+      <bpmn:outgoing>TF_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="T_Eligible" name="Có phiếu, chưa có hóa đơn?" default="TF_InvoiceDenied">
+      <bpmn:incoming>TF_8</bpmn:incoming>
+      <bpmn:outgoing>TF_InvoiceOK</bpmn:outgoing>
+      <bpmn:outgoing>TF_InvoiceDenied</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_Invoice" name="Lập hóa đơn, chụp giá và tên từng dịch vụ">
+      <bpmn:incoming>TF_InvoiceOK</bpmn:incoming>
+      <bpmn:outgoing>TF_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="T_InvoiceError" name="Báo lỗi điều kiện hóa đơn">
+      <bpmn:incoming>TF_InvoiceDenied</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="T_Pay" name="Thanh toán tại phòng khám">
+      <bpmn:incoming>TF_9</bpmn:incoming>
+      <bpmn:incoming>TF_NotPaid</bpmn:incoming>
+      <bpmn:outgoing>TF_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Receipt" name="Kiểm tra và xác nhận số tiền đã nhận">
+      <bpmn:incoming>TF_10</bpmn:incoming>
+      <bpmn:outgoing>TF_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="T_Enough" name="Đã thu đủ?" default="TF_NotPaid">
+      <bpmn:incoming>TF_11</bpmn:incoming>
+      <bpmn:outgoing>TF_Paid</bpmn:outgoing>
+      <bpmn:outgoing>TF_NotPaid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_MarkPaid" name="Khóa hóa đơn, ghi paid và paid_at">
+      <bpmn:incoming>TF_Paid</bpmn:incoming>
+      <bpmn:outgoing>TF_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="T_End" name="Hoàn tất thanh toán">
+      <bpmn:incoming>TF_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="TF_1" sourceRef="T_Start" targetRef="T_Auth" />
+    <bpmn:sequenceFlow id="TF_2" sourceRef="T_Auth" targetRef="T_Allowed" />
+    <bpmn:sequenceFlow id="TF_Allowed" sourceRef="T_Allowed" targetRef="T_Open" name="Có" />
+    <bpmn:sequenceFlow id="TF_Denied" sourceRef="T_Allowed" targetRef="T_Denied" name="Không" />
+    <bpmn:sequenceFlow id="TF_3" sourceRef="T_Open" targetRef="T_AuditRead" />
+    <bpmn:sequenceFlow id="TF_4" sourceRef="T_AuditRead" targetRef="T_Diagnosis" />
+    <bpmn:sequenceFlow id="TF_5" sourceRef="T_Diagnosis" targetRef="T_Services" />
+    <bpmn:sequenceFlow id="TF_6" sourceRef="T_Services" targetRef="T_Save" />
+    <bpmn:sequenceFlow id="TF_7" sourceRef="T_Save" targetRef="T_RequestInvoice" />
+    <bpmn:sequenceFlow id="TF_8" sourceRef="T_RequestInvoice" targetRef="T_Eligible" />
+    <bpmn:sequenceFlow id="TF_InvoiceOK" sourceRef="T_Eligible" targetRef="T_Invoice" name="Có" />
+    <bpmn:sequenceFlow id="TF_InvoiceDenied" sourceRef="T_Eligible" targetRef="T_InvoiceError" name="Không" />
+    <bpmn:sequenceFlow id="TF_9" sourceRef="T_Invoice" targetRef="T_Pay" />
+    <bpmn:sequenceFlow id="TF_10" sourceRef="T_Pay" targetRef="T_Receipt" />
+    <bpmn:sequenceFlow id="TF_11" sourceRef="T_Receipt" targetRef="T_Enough" />
+    <bpmn:sequenceFlow id="TF_Paid" sourceRef="T_Enough" targetRef="T_MarkPaid" name="Có" />
+    <bpmn:sequenceFlow id="TF_NotPaid" sourceRef="T_Enough" targetRef="T_Pay" name="Chưa đủ" />
+    <bpmn:sequenceFlow id="TF_12" sourceRef="T_MarkPaid" targetRef="T_End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_treatment_payment"><bpmndi:BPMNPlane id="Plane_treatment_payment" bpmnElement="Collaboration_treatment_payment">
+    <bpmndi:BPMNShape id="Shape_Pool_treatment_payment" bpmnElement="Pool_treatment_payment" isHorizontal="true"><dc:Bounds x="80" y="80" width="3026" height="800" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_treatment_payment_0" bpmnElement="Lane_treatment_payment_0" isHorizontal="true"><dc:Bounds x="110" y="80" width="2996" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_treatment_payment_1" bpmnElement="Lane_treatment_payment_1" isHorizontal="true"><dc:Bounds x="110" y="280" width="2996" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_treatment_payment_2" bpmnElement="Lane_treatment_payment_2" isHorizontal="true"><dc:Bounds x="110" y="480" width="2996" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_Lane_treatment_payment_3" bpmnElement="Lane_treatment_payment_3" isHorizontal="true"><dc:Bounds x="110" y="680" width="2996" height="200" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Start" bpmnElement="T_Start"><dc:Bounds x="170" y="532" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Auth" bpmnElement="T_Auth"><dc:Bounds x="270" y="315" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Allowed" bpmnElement="T_Allowed" isMarkerVisible="true"><dc:Bounds x="470" y="325" width="50" height="50" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Denied" bpmnElement="T_Denied"><dc:Bounds x="600" y="422" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Open" bpmnElement="T_Open"><dc:Bounds x="650" y="115" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_AuditRead" bpmnElement="T_AuditRead"><dc:Bounds x="850" y="315" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Diagnosis" bpmnElement="T_Diagnosis"><dc:Bounds x="1050" y="115" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Services" bpmnElement="T_Services"><dc:Bounds x="1250" y="115" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Save" bpmnElement="T_Save"><dc:Bounds x="1450" y="315" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_RequestInvoice" bpmnElement="T_RequestInvoice"><dc:Bounds x="1650" y="515" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Eligible" bpmnElement="T_Eligible" isMarkerVisible="true"><dc:Bounds x="1850" y="325" width="50" height="50" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Invoice" bpmnElement="T_Invoice"><dc:Bounds x="2000" y="315" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_InvoiceError" bpmnElement="T_InvoiceError"><dc:Bounds x="2000" y="422" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Pay" bpmnElement="T_Pay"><dc:Bounds x="2200" y="715" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Receipt" bpmnElement="T_Receipt"><dc:Bounds x="2400" y="515" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_Enough" bpmnElement="T_Enough" isMarkerVisible="true"><dc:Bounds x="2600" y="525" width="50" height="50" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_MarkPaid" bpmnElement="T_MarkPaid"><dc:Bounds x="2760" y="315" width="150" height="70" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Shape_T_End" bpmnElement="T_End"><dc:Bounds x="2970" y="332" width="36" height="36" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Edge_TF_1" bpmnElement="TF_1"><di:waypoint x="206" y="550" /><di:waypoint x="238" y="550" /><di:waypoint x="238" y="350" /><di:waypoint x="270" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_2" bpmnElement="TF_2"><di:waypoint x="420" y="350" /><di:waypoint x="445" y="350" /><di:waypoint x="445" y="350" /><di:waypoint x="470" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_Allowed" bpmnElement="TF_Allowed"><di:waypoint x="520" y="350" /><di:waypoint x="585" y="350" /><di:waypoint x="585" y="150" /><di:waypoint x="650" y="150" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_Denied" bpmnElement="TF_Denied"><di:waypoint x="520" y="350" /><di:waypoint x="560" y="350" /><di:waypoint x="560" y="440" /><di:waypoint x="600" y="440" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_3" bpmnElement="TF_3"><di:waypoint x="800" y="150" /><di:waypoint x="825" y="150" /><di:waypoint x="825" y="350" /><di:waypoint x="850" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_4" bpmnElement="TF_4"><di:waypoint x="1000" y="350" /><di:waypoint x="1025" y="350" /><di:waypoint x="1025" y="150" /><di:waypoint x="1050" y="150" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_5" bpmnElement="TF_5"><di:waypoint x="1200" y="150" /><di:waypoint x="1225" y="150" /><di:waypoint x="1225" y="150" /><di:waypoint x="1250" y="150" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_6" bpmnElement="TF_6"><di:waypoint x="1400" y="150" /><di:waypoint x="1425" y="150" /><di:waypoint x="1425" y="350" /><di:waypoint x="1450" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_7" bpmnElement="TF_7"><di:waypoint x="1600" y="350" /><di:waypoint x="1625" y="350" /><di:waypoint x="1625" y="550" /><di:waypoint x="1650" y="550" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_8" bpmnElement="TF_8"><di:waypoint x="1800" y="550" /><di:waypoint x="1825" y="550" /><di:waypoint x="1825" y="350" /><di:waypoint x="1850" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_InvoiceOK" bpmnElement="TF_InvoiceOK"><di:waypoint x="1900" y="350" /><di:waypoint x="1950" y="350" /><di:waypoint x="1950" y="350" /><di:waypoint x="2000" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_InvoiceDenied" bpmnElement="TF_InvoiceDenied"><di:waypoint x="1900" y="350" /><di:waypoint x="1950" y="350" /><di:waypoint x="1950" y="440" /><di:waypoint x="2000" y="440" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_9" bpmnElement="TF_9"><di:waypoint x="2150" y="350" /><di:waypoint x="2175" y="350" /><di:waypoint x="2175" y="750" /><di:waypoint x="2200" y="750" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_10" bpmnElement="TF_10"><di:waypoint x="2350" y="750" /><di:waypoint x="2375" y="750" /><di:waypoint x="2375" y="550" /><di:waypoint x="2400" y="550" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_11" bpmnElement="TF_11"><di:waypoint x="2550" y="550" /><di:waypoint x="2575" y="550" /><di:waypoint x="2575" y="550" /><di:waypoint x="2600" y="550" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_Paid" bpmnElement="TF_Paid"><di:waypoint x="2650" y="550" /><di:waypoint x="2705" y="550" /><di:waypoint x="2705" y="350" /><di:waypoint x="2760" y="350" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_NotPaid" bpmnElement="TF_NotPaid"><di:waypoint x="2625" y="525" /><di:waypoint x="2625" y="505" /><di:waypoint x="2275" y="505" /><di:waypoint x="2275" y="715" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Edge_TF_12" bpmnElement="TF_12"><di:waypoint x="2910" y="350" /><di:waypoint x="2940" y="350" /><di:waypoint x="2940" y="350" /><di:waypoint x="2970" y="350" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

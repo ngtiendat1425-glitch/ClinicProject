@@ -62,7 +62,7 @@ export function validateRegistration(
   if (!isValidDate(clean.birthDate) || clean.birthDate > dateKey(new Date(now)) || clean.birthDate < '1900-01-01') return 'Ngày sinh cần theo định dạng YYYY-MM-DD, từ năm 1900 và không ở tương lai.';
   if (clean.password.length < 8 || clean.password.length > 128 || !clean.password.trim()) return 'Mật khẩu cần từ 8 đến 128 ký tự.';
   if (clean.password !== clean.confirmPassword) return 'Mật khẩu xác nhận chưa khớp.';
-  if (clean.acceptedTerms !== true) return 'Vui lòng xác nhận điều kiện sử dụng bản demo trước khi tạo tài khoản.';
+  if (clean.acceptedTerms !== true) return 'Vui lòng xác nhận đồng ý lưu thông tin trước khi tạo tài khoản.';
   return duplicateIdentity(clean, accounts);
 }
 

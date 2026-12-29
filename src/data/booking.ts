@@ -1,15 +1,17 @@
 import type { Appointment, BookingInput, Doctor, Patient, ServiceType } from './types';
 import { getDoctor } from './catalog';
+import { dentalServices } from './dental';
+import { departments } from './departments';
 import { appointmentStart, dateKey, DAY_MS, isValidDate, weekday } from './date';
 
 export const HOLD_MINUTES = 30;
 
-export function serviceDuration(doctor: Doctor, service: ServiceType) {
-  return service === 'online' ? 20 : doctor.durationMinutes;
+export function serviceDuration(doctor: Doctor, service: ServiceType, serviceId?: string) {
+  return dentalServices.find(item => item.id === serviceId)?.durationMinutes ?? (service === 'online' ? 20 : doctor.durationMinutes);
 }
 
-export function serviceFee(doctor: Doctor, service: ServiceType) {
-  return service === 'online' ? Math.round(doctor.fee * 0.8) : doctor.fee;
+export function serviceFee(doctor: Doctor, service: ServiceType, serviceId?: string) {
+  return dentalServices.find(item => item.id === serviceId)?.price ?? (service === 'online' ? Math.round(doctor.fee * 0.8) : doctor.fee);
 }
 
 export function isActiveAppointment(appointment: Appointment, now = Date.now()) {
@@ -36,11 +38,14 @@ export function getAvailableTimes(
   service: ServiceType,
   appointments: Appointment[],
   now = Date.now(),
+  serviceId?: string,
 ) {
   const doctor = getDoctor(doctorId);
   if (!doctor || !['in-person', 'online'].includes(service)) return [];
   if (service === 'online' && doctor.supportsOnline === false) return [];
-  const duration = serviceDuration(doctor, service);
+  if (serviceId && !dentalServices.some(item => item.id === serviceId && item.active)) return [];
+  if (serviceId && !departments.some(group => group.id === dentalServices.find(item => item.id === serviceId)?.category && group.doctorIds.includes(doctorId))) return [];
+  const duration = serviceDuration(doctor, service, serviceId);
   return clinicTimes(date, duration).filter((time) => {
     const start = appointmentStart({ date, time });
     if (start <= now) return false;
@@ -58,6 +63,8 @@ export function getAvailableTimes(
 export function validateBooking(input: BookingInput, appointments: Appointment[], now = Date.now()) {
   const doctor = getDoctor(input.doctorId);
   if (!doctor) return 'Không tìm thấy bác sĩ. Vui lòng chọn lại.';
+  if (input.serviceId && !dentalServices.some(item => item.id === input.serviceId && item.active)) return 'Dịch vụ nha khoa không còn nhận lịch. Vui lòng chọn lại.';
+  if (input.serviceId && !departments.some(group => group.id === dentalServices.find(item => item.id === input.serviceId)?.category && group.doctorIds.includes(input.doctorId))) return 'Bác sĩ không phụ trách dịch vụ này. Vui lòng chọn lại bác sĩ.';
   if (!['in-person', 'online'].includes(input.service)) return 'Vui lòng chọn hình thức khám.';
   if (input.service === 'online' && doctor.supportsOnline === false) return 'Dịch vụ này được thực hiện trực tiếp tại phòng khám.';
   if (!isValidDate(input.date)) return 'Vui lòng chọn ngày khám hợp lệ.';
@@ -65,7 +72,7 @@ export function validateBooking(input: BookingInput, appointments: Appointment[]
   const start = appointmentStart(input);
   if (start <= now) return 'Thời gian này đã qua. Vui lòng chọn khung giờ khác.';
   if (start > now + 90 * DAY_MS) return 'Bạn có thể đặt lịch trong vòng 90 ngày tới.';
-  if (!clinicTimes(input.date, serviceDuration(doctor, input.service)).includes(input.time)) {
+  if (!clinicTimes(input.date, serviceDuration(doctor, input.service, input.serviceId)).includes(input.time)) {
     return 'Khung giờ nằm ngoài ca làm việc của phòng khám.';
   }
   if (input.reason.trim().length < 5) return 'Vui lòng mô tả lý do khám ít nhất 5 ký tự.';
@@ -84,7 +91,7 @@ export function validateBooking(input: BookingInput, appointments: Appointment[]
       return 'Ngày khám nằm ngoài thời hạn BHYT bạn đã khai báo. Cập nhật thẻ hoặc đặt lịch không đính kèm BHYT.';
     }
   }
-  if (!getAvailableTimes(input.doctorId, input.date, input.service, appointments, now).includes(input.time)) {
+  if (!getAvailableTimes(input.doctorId, input.date, input.service, appointments, now, input.serviceId).includes(input.time)) {
     return 'Bạn đã có lịch trong khoảng thời gian này. Vui lòng chọn giờ khác.';
   }
   return null;

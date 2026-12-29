@@ -9,7 +9,7 @@ import type { ActionResult, Patient } from '../data/types';
 import { API_BASE_URL, ApiError, apiConfigurationError, apiRequest, getAccessToken, isDemoEnabled, onUnauthorized, setAccessToken } from '../services/api';
 import { AuthContext } from './context';
 import { demoAccount } from './storage';
-import type { AuthAccount, LoginInput, RegistrationInput } from './types';
+import type { AuthAccount, LoginInput, RegistrationInput, UserRole } from './types';
 import { normalizeEmail, normalizePhone, normalizeRegistration, validateLogin, validateRegistration } from './validation';
 
 const TOKEN_KEY = `an-tam.api-token.v1.${bytesToHex(sha256(utf8ToBytes(API_BASE_URL))).slice(0, 24)}`;
@@ -28,7 +28,11 @@ function serverAccount(value: unknown): AuthAccount | null {
   if (!fields.every((key) => typeof patient[key] === 'string')) return null;
   const clean = Object.fromEntries(fields.map((key) => [key, patient[key]])) as Patient;
   if (validatePatient(clean)) return null;
-  return { id: candidate.id, patient: clean, createdAt: candidate.createdAt };
+  const role = candidate.role ?? 'patient';
+  if (!['patient', 'receptionist', 'doctor', 'admin'].includes(role as string)) return null;
+  if (candidate.doctorId !== undefined && (typeof candidate.doctorId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(candidate.doctorId))) return null;
+  if (role === 'doctor' && typeof candidate.doctorId !== 'string') return null;
+  return { id: candidate.id, role: role as UserRole, doctorId: candidate.doctorId as string | undefined, patient: clean, createdAt: candidate.createdAt };
 }
 
 function sessionResponse(value: unknown): { token: string; account: AuthAccount } {
@@ -151,6 +155,7 @@ export function RemoteAuthProvider({ children }: { children: ReactNode }) {
     if (startError) return { ok: false, error: startError };
     try {
       const clean = normalizeRegistration(input);
+      if (!clean.email) return { ok: false, error: 'Vui lòng nhập email để nhận xác nhận và nhắc lịch khám.' };
       const invalid = validateRegistration(clean);
       if (invalid) return { ok: false, error: invalid };
       if (utf8ToBytes(clean.password).length > 72) return { ok: false, error: 'Mật khẩu quá dài cho hệ thống. Vui lòng rút ngắn mật khẩu, đặc biệt khi có chữ có dấu.' };
@@ -162,15 +167,15 @@ export function RemoteAuthProvider({ children }: { children: ReactNode }) {
     } finally { finish(); }
   }, [acceptSession, begin, finish]);
 
-  const enterDemo = useCallback(async (): Promise<ActionResult> => {
-    if (!isDemoEnabled) return { ok: false, error: 'Chế độ trải nghiệm chưa được bật cho hệ thống này.' };
+  const enterDemo = useCallback(async (role: UserRole = 'patient'): Promise<ActionResult> => {
+    if (!isDemoEnabled) return { ok: false, error: 'Chức năng kiểm thử chưa được bật.' };
     const startError = begin();
     if (startError) return { ok: false, error: startError };
     try {
       epochRef.current += 1;
       await deleteStoredToken();
       setAccessToken(null);
-      if (mountedRef.current) { setAccount(demoAccount()); setStorageError(null); }
+      if (mountedRef.current) { setAccount(demoAccount(role)); setStorageError(null); }
       return { ok: true, id: 'demo' };
     } catch {
       return { ok: false, error: 'Chưa xóa được phiên đã lưu. Vui lòng thử lại.' };

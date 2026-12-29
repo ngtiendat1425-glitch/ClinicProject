@@ -1,5 +1,5 @@
 import { createDemoState } from '../data/seed';
-import type { AuthAccount, AuthAccountsStore, AuthSession, StoredAuthAccount } from './types';
+import type { AuthAccount, AuthAccountsStore, AuthSession, StoredAuthAccount, UserRole } from './types';
 import { ACCOUNT_ID_PATTERN, duplicateIdentity, isAuthPatient, PASSWORD_ITERATIONS, publicAccount } from './validation';
 
 export const AUTH_ACCOUNTS_KEY = '@an-tam/auth/accounts/v1';
@@ -53,8 +53,9 @@ export function isAuthSession(value: unknown): value is AuthSession {
     && (value.accountId === 'demo' || ACCOUNT_ID_PATTERN.test(value.accountId));
 }
 
-export function demoAccount(): AuthAccount {
-  return { id: 'demo', patient: createDemoState().patient, createdAt: new Date().toISOString() };
+export function demoAccount(role: UserRole = 'patient'): AuthAccount {
+  const names: Record<UserRole, string> = { patient: 'Nguyễn Tiến Đạt', receptionist: 'Lễ tân minh họa', doctor: 'Nguyễn Minh Anh', admin: 'Quản trị minh họa' };
+  return { id: 'demo', role, ...(role === 'doctor' ? { doctorId: '1' } : {}), patient: { ...createDemoState().patient, name: names[role] }, createdAt: new Date().toISOString() };
 }
 
 function parse(value: string | null): unknown {
@@ -79,7 +80,7 @@ export function parseAuthSnapshot(accountsRaw: string | null, sessionRaw: string
       if (stored) account = publicAccount(stored);
       else {
         canWriteSession = false;
-        issues.push('Không thể khôi phục tài khoản của phiên đã lưu. Bạn có thể tiếp tục trải nghiệm dữ liệu mẫu.');
+        issues.push('Không thể khôi phục tài khoản của phiên đã lưu.');
       }
     }
   }

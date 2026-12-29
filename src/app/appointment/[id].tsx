@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppointmentInformation, EncounterResult } from '../../components/appointments/AppointmentInformation';
+import { AppointmentInformation } from '../../components/appointments/AppointmentInformation';
 import { CancellationPanel } from '../../components/appointments/CancellationPanel';
 import { Avatar, Badge, Button, Card, colors, EmptyState, Icon, Notice, PageHeader, Screen } from '../../components/ui';
 import { appointmentStart, formatDate } from '../../data/clinic';
@@ -33,7 +33,7 @@ export default function AppointmentDetailScreen() {
     <Screen>
       <PageHeader title="Chi tiết lịch hẹn" subtitle={`Mã lịch hẹn · ${appointment.id.slice(-8).toUpperCase()}`} back />
       {params.success === '1' && appointment.status === 'pending' &&
-        <Notice>Đã gửi yêu cầu đặt lịch. Bạn có thể theo dõi trạng thái tại đây. Chỗ được giữ trong 30 phút để chờ xác nhận.</Notice>}
+        <Notice>{isRemote ? 'Đã gửi yêu cầu đặt lịch. Chỗ được giữ trong 30 phút để chờ xác nhận.' : 'Đã lưu lịch hẹn trên thiết bị.'}</Notice>}
       {cancelled && <Notice>Đã hủy lịch hẹn và giải phóng khung giờ. Lý do hủy được lưu trong chi tiết bên dưới.</Notice>}
       <Card style={styles.statusCard}>
         <View style={styles.statusHeading}><Text style={styles.eyebrow}>TRẠNG THÁI LỊCH HẸN</Text><Badge status={appointment.status} /></View>
@@ -57,21 +57,20 @@ export default function AppointmentDetailScreen() {
           onPress={() => router.push({ pathname: '/doctor/[id]', params: { id: doctor.id } })} />
       </Card>
       <AppointmentInformation appointment={appointment} patientName={patient.name} />
-      {appointment.result ? <EncounterResult result={appointment.result} demo={!isRemote} /> : null}
+      {appointment.status === 'completed' && <Notice>Hồ sơ chẩn đoán và điều trị do bác sĩ phụ trách quản lý. Vui lòng liên hệ phòng khám để nhận hướng dẫn tái khám.</Notice>}
       {appointment.service === 'online' && appointment.status === 'confirmed' ? (
         <View>
           <Button title="Chuẩn bị tư vấn trực tuyến" icon="videocam-outline"
             onPress={() => router.push({ pathname: '/consultation/[id]', params: { id: appointment.id } })} />
-          <Text style={styles.caption}>Video chưa được kết nối trong bản trải nghiệm.</Text>
+          <Text style={styles.caption}>Cuộc gọi video chưa khả dụng.</Text>
         </View>
       ) : null}
-      {appointment.status === 'pending' && <Notice>{isRemote ? 'Lịch hẹn đang chờ phòng khám xác nhận. Yêu cầu sẽ hết hạn khi kết thúc thời gian giữ chỗ.' : 'Lịch hẹn chưa được xác nhận. Bản trải nghiệm không tự xác nhận thay cho phòng khám; yêu cầu sẽ hết hạn khi kết thúc thời gian giữ chỗ.'}</Notice>}
+      {appointment.status === 'pending' && params.success !== '1' && <Notice>{isRemote ? 'Lịch hẹn đang chờ phòng khám xác nhận.' : 'Lịch hẹn chưa được gửi đến phòng khám.'}</Notice>}
       {appointment.status === 'expired' && <Notice>Yêu cầu đã hết thời gian giữ chỗ. Bạn có thể chọn lại khung giờ và gửi yêu cầu mới.</Notice>}
       {canCancel && <CancellationPanel appointment={appointment} doctorName={doctor.name} onCancelled={() => setCancelled(true)} />}
       {['cancelled', 'expired', 'completed'].includes(appointment.status) &&
         <Button title="Đặt lịch mới với bác sĩ" icon="calendar-outline"
           onPress={() => router.push({ pathname: '/book/[id]', params: { id: doctor.id, service: appointment.service } })} />}
-      <Text style={styles.footerNote}>{isRemote ? 'Thông tin lịch hẹn được quản lý trong tài khoản của bạn.' : 'Thông tin được lưu trong bản trải nghiệm trên thiết bị này.'}</Text>
     </Screen>
   );
 }
@@ -86,5 +85,4 @@ const styles = StyleSheet.create({
   doctorRow: { flexDirection: 'row', alignItems: 'center', gap: 12 }, doctorName: { fontSize: 16, fontWeight: '800', color: colors.ink },
   specialty: { fontSize: 13, color: colors.teal, fontWeight: '600', marginTop: 4 }, meta: { fontSize: 12, color: colors.muted, marginTop: 5, lineHeight: 18 },
   caption: { color: colors.muted, fontSize: 12, textAlign: 'center', lineHeight: 19, marginTop: 10 },
-  footerNote: { fontSize: 12, lineHeight: 19, textAlign: 'center', color: colors.muted },
 });

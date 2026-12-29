@@ -12,10 +12,10 @@ export default function HistoryScreen() {
   const completed = appointments.filter((item) => item.status === 'completed').sort((a, b) => `${b.date}T${b.time}`.localeCompare(`${a.date}T${a.time}`));
   return (
     <Screen>
-      <PageHeader title="Lịch sử khám" subtitle="Theo dõi hành trình chăm sóc sức khỏe" back />
+      <PageHeader title="Lịch sử khám nha khoa" subtitle="Theo dõi các lần đến phòng khám" back />
       <Card style={styles.summary}>
         <View style={styles.summaryIcon}><Icon name="document-text-outline" size={26} color={colors.teal} /></View>
-        <View style={styles.flex}><Text style={styles.summaryTitle}>{completed.length} buổi khám đã hoàn thành</Text><Text style={styles.summaryCopy}>Kết quả và hướng dẫn sau buổi khám</Text></View>
+        <View style={styles.flex}><Text style={styles.summaryTitle}>{completed.length} buổi khám đã hoàn thành</Text><Text style={styles.summaryCopy}>Ngày khám, bác sĩ và trạng thái lịch hẹn</Text></View>
       </Card>
       {completed.length ? completed.map((appointment) => {
         const doctor = getDoctor(appointment.doctorId);
@@ -25,13 +25,12 @@ export default function HistoryScreen() {
             <Card style={styles.encounter}>
               <View style={styles.top}><Text style={styles.date}>{formatDate(appointment.date)}</Text><Badge status={appointment.status} /></View>
               <View style={styles.doctor}><Avatar doctor={doctor} size={48} /><View style={styles.flex}><Text style={styles.doctorName}>{doctor.name}</Text><Text style={styles.specialty}>{doctor.specialty} · {serviceLabels[appointment.service]}</Text></View></View>
-              {appointment.result ? <View style={styles.result}><Text style={styles.resultLabel}>KẾT QUẢ BUỔI KHÁM</Text><Text style={styles.resultText} numberOfLines={3}>{appointment.result.summary}</Text></View> : null}
-              <View style={styles.detailRow}><Text style={styles.detail}>Xem kết quả và hướng dẫn</Text><Icon name="arrow-forward-outline" size={17} color={colors.teal} /></View>
+              <View style={styles.detailRow}><Text style={styles.detail}>Xem thông tin lịch hẹn</Text><Icon name="arrow-forward-outline" size={17} color={colors.teal} /></View>
             </Card>
           </Pressable>
         );
       }) : <EmptyState title="Chưa có kết quả khám" message="Kết quả được hiển thị sau khi bác sĩ hoàn thành buổi khám của bạn." icon="document-text-outline" action={<Button title="Xem lịch hẹn" onPress={() => router.push('/appointments')} />} />}
-      <Notice>Kết quả hiển thị trong bản demo là dữ liệu giả lập.</Notice>
+      <Notice>Hồ sơ chẩn đoán và điều trị chỉ dành cho bác sĩ và quản trị viên theo phân quyền của phòng khám.</Notice>
     </Screen>
   );
 }

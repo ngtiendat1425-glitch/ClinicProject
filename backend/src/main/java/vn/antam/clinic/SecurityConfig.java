@@ -38,7 +38,11 @@ public class SecurityConfig {
             .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(rules->rules
                 .requestMatchers("/api/v1/auth/register","/api/v1/auth/login","/actuator/health").permitAll()
-                .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/v1/departments","/api/v1/doctors").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/v1/departments","/api/v1/doctors","/api/v1/services","/api/v1/openapi.json").permitAll()
+                .requestMatchers("/api/v1/staff/treatments/**").hasAnyRole("DOCTOR","ADMIN")
+                .requestMatchers("/api/v1/staff/invoices/**").hasAnyRole("RECEPTIONIST","ADMIN")
+                .requestMatchers("/api/v1/staff/stats","/api/v1/staff/services/**","/api/v1/staff/doctors/**","/api/v1/staff/schedules/**","/api/v1/staff/accounts/**","/api/v1/staff/audit").hasRole("ADMIN")
+                .requestMatchers("/api/v1/staff/**").hasAnyRole("RECEPTIONIST","DOCTOR","ADMIN")
                 .requestMatchers("/actuator/**").denyAll()
                 .requestMatchers("/api/v1/**").authenticated().anyRequest().denyAll())
             .exceptionHandling(errors->errors.authenticationEntryPoint((request,response,error)->writeError(mapper,request,response,401,"Vui lòng đăng nhập để tiếp tục."))
@@ -65,7 +69,7 @@ public class SecurityConfig {
             if (header!=null) {
                 String id=header.startsWith("Bearer ") ? auth.accountId(header.substring(7)) : null;
                 if (id==null) { writeError(mapper,request,response,401,"Phiên đăng nhập đã hết hạn hoặc không hợp lệ.");return; }
-                SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(id,null,List.of(new SimpleGrantedAuthority("ROLE_PATIENT"))));
+                SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(id,null,List.of(new SimpleGrantedAuthority("ROLE_"+auth.role(id).toUpperCase(Locale.ROOT)))));
             }
             chain.doFilter(request,response);
         }

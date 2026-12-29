@@ -4,3 +4,5 @@
 /starter.zip
 /.maven-cache/
 /uploads/
+/node_modules/
+/.env

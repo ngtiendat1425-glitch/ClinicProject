@@ -120,8 +120,19 @@ test('service pricing and duration can be snapshotted at booking', () => {
   const doctor = clinic.doctors[0];
   assert.equal(clinic.serviceDuration(doctor, 'in-person'), 30);
   assert.equal(clinic.serviceDuration(doctor, 'online'), 20);
-  assert.equal(clinic.serviceFee(doctor, 'in-person'), 250000);
-  assert.equal(clinic.serviceFee(doctor, 'online'), 200000);
+  assert.equal(clinic.serviceFee(doctor, 'in-person'), doctor.fee);
+  assert.equal(clinic.serviceFee(doctor, 'online'), Math.round(doctor.fee * .8));
+  assert.equal(clinic.serviceFee(doctor, 'in-person', 'sv-19'), 2000000);
+  assert.equal(clinic.serviceDuration(doctor, 'in-person', 'sv-19'), 90);
+});
+
+test('long dental services must fit a shift and block every overlapping interval', () => {
+  const booking = input({ doctorId: '2', serviceId: 'sv-19', time: '10:30' });
+  assert.ok(clinic.validateBooking(booking, [], NOW));
+  assert.equal(clinic.validateBooking({ ...booking, time: '10:00' }, [], NOW), null);
+  assert.ok(!clinic.getAvailableTimes('2', booking.date, 'in-person', [], NOW, 'sv-19').includes('11:00'));
+  assert.ok(clinic.validateBooking(input({ serviceId: 'unknown' }), [], NOW));
+  assert.ok(clinic.validateBooking(input({ serviceId: 'sv-19' }), [], NOW));
 });
 
 test('booking reason and service inputs are validated', () => {
@@ -130,7 +141,7 @@ test('booking reason and service inputs are validated', () => {
   assert.ok(clinic.validateBooking(input({ service: 'video-other' }), [], NOW));
 });
 
-test('demo seed uses future dates and contains a completed sample result', () => {
+test('dental patient seed has future visits without private clinical records', () => {
   for (const date of ['2026-11-17T19:00:00Z', '2026-11-21T19:00:00Z', '2026-12-31T19:00:00Z']) {
     const now = Date.parse(date);
     const seed = clinic.createDemoState(now);
@@ -138,7 +149,8 @@ test('demo seed uses future dates and contains a completed sample result', () =>
     assert.ok(confirmed.every((item) => clinic.appointmentStart(item) > now));
     assert.ok(seed.appointments.every((item) => Date.parse(item.createdAt) < clinic.appointmentStart(item)));
     assert.ok(seed.appointments.every((item) => clinic.weekday(item.date) !== 0));
-    assert.ok(seed.appointments.some((item) => item.status === 'completed' && item.result));
+    assert.ok(seed.appointments.some((item) => item.status === 'completed'));
+    assert.ok(seed.appointments.every((item) => !item.result && item.service === 'in-person' && item.serviceId));
     assert.ok(isClinicState(seed));
   }
 });
@@ -163,17 +175,17 @@ test('stored state round-trips and malformed snapshots fail before hydration', (
   assert.equal(isClinicState({ ...seed, appointments: [{ ...seed.appointments[0], result: { summary: 42 } }] }), false);
 });
 
-test('department catalog references real demo doctors and separates support departments', () => {
-  assert.equal(clinic.departments.length, 22);
+test('dental catalog references five dentists across six dental service groups', () => {
+  assert.equal(clinic.departments.length, 6);
   assert.equal(new Set(clinic.departments.map(item => item.id)).size, clinic.departments.length);
-  assert.equal(clinic.doctors.length, 20);
+  assert.equal(clinic.doctors.length, 5);
   for (const department of clinic.departments) {
-    assert.ok(department.doctorIds.every(id => clinic.getDoctor(id)?.specialty === department.name));
+    assert.ok(department.doctorIds.every(id => clinic.getDoctor(id)));
     if (department.kind === 'clinical') assert.ok(department.doctorIds.length > 0);
     else assert.equal(department.doctorIds.length, 0);
   }
-  assert.equal(clinic.getDoctor('20').supportsOnline, false);
-  assert.deepEqual(clinic.getAvailableTimes('20', '2026-11-18', 'online', [], NOW), []);
+  assert.ok(clinic.doctors.every(doctor => doctor.supportsOnline === false));
+  assert.deepEqual(clinic.getAvailableTimes('1', '2026-11-18', 'online', [], NOW), []);
 });
 
 test('new registered patient starts without other accounts demo encounters', () => {

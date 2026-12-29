@@ -1,7 +1,11 @@
 import type { ActionResult, Patient } from '../data/types';
 
+export type UserRole = 'patient' | 'receptionist' | 'doctor' | 'admin';
+
 export type AuthAccount = {
   id: string;
+  role?: UserRole;
+  doctorId?: string;
   patient: Patient;
   createdAt: string;
 };
@@ -36,6 +40,6 @@ export type AuthContextValue = {
   isDemo: boolean;
   login: (input: LoginInput) => Promise<ActionResult>;
   register: (input: RegistrationInput) => Promise<ActionResult>;
-  enterDemo: () => Promise<ActionResult>;
+  enterDemo: (role?: UserRole) => Promise<ActionResult>;
   logout: () => Promise<void>;
 };

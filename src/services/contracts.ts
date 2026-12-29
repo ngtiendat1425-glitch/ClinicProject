@@ -16,6 +16,7 @@ export function parseAppointment(value: unknown): Appointment {
     || typeof value.fee !== 'number' || !Number.isFinite(value.fee) || value.fee < 0
     || typeof value.durationMinutes !== 'number' || !Number.isInteger(value.durationMinutes) || value.durationMinutes <= 0 || value.durationMinutes > 240) return fail();
   if (value.holdExpiresAt !== undefined && !timestamp(value.holdExpiresAt)) return fail();
+  if (value.serviceId !== undefined && !id(value.serviceId)) return fail();
   if (value.status === 'pending' && !timestamp(value.holdExpiresAt)) return fail();
   if (value.cancelReason !== undefined && !text(value.cancelReason, 500)) return fail();
   if (value.cancelledAt !== undefined && !timestamp(value.cancelledAt)) return fail();

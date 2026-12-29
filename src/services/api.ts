@@ -1,7 +1,7 @@
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/$/, '') ?? '';
 export const apiConfigured = API_BASE_URL.length > 0;
 export const isServerMode = apiConfigured;
-export const isDemoEnabled = !apiConfigured || process.env.EXPO_PUBLIC_ENABLE_DEMO === 'true';
+export const isDemoEnabled = process.env.EXPO_PUBLIC_ENABLE_DEMO === 'true';
 
 export function validateApiBaseUrl(value: string): string | null {
   if (!value) return null;
@@ -52,6 +52,7 @@ export type ApiRequestOptions = {
   body?: unknown;
   auth?: boolean;
   signal?: AbortSignal;
+  idempotencyKey?: string;
 };
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
@@ -71,6 +72,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
     if (requestToken) headers.Authorization = `Bearer ${requestToken}`;
+    if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method: options.method ?? 'GET', headers, signal: controller.signal, credentials: 'omit',
       cache: 'no-store', ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
